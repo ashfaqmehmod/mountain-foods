@@ -31,6 +31,13 @@ export function getStatusBadgeClass(status) {
   return STATUS_BADGE_MAP[status] ?? "bg-stone-100 text-stone-700 border-stone-200";
 }
 
+function formatAccountRef(order) {
+  if (order.user_id) {
+    return `User #${order.user_id}`;
+  }
+  return order.customer_id ? `Customer #${order.customer_id}` : "Guest";
+}
+
 function formatOrderDate(isoString) {
   if (!isoString) {
     return "—";
@@ -72,11 +79,9 @@ export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChan
           {orders.map((order) => {
             const grandTotal = Number(order.items_total) + Number(order.delivery_fee);
             const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
-            const accountRef = order.user_id
-              ? `User #${order.user_id}`
-              : order.customer_id
-              ? `Customer #${order.customer_id}`
-              : "Guest";
+            const accountRef = formatAccountRef(order);
+            const isTerminalStatus =
+              order.status === "delivered" || order.status === "cancelled";
 
             return (
               <tr
@@ -115,9 +120,9 @@ export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChan
                   <select
                     aria-label={`Status for order ${order.order_id}`}
                     value={order.status}
-                    disabled={updatingOrderId === order.order_id}
+                    disabled={isTerminalStatus || updatingOrderId === order.order_id}
                     onChange={(event) => onStatusChange(order.order_id, event.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs font-medium bg-white hover:border-emerald-700 focus:border-emerald-700 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs font-medium bg-white hover:border-emerald-700 focus:border-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {ORDER_STATUSES.map((statusOption) => (
                       <option key={statusOption} value={statusOption}>

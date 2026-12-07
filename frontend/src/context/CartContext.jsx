@@ -16,6 +16,14 @@ function readCartFromStorage() {
   }
 }
 
+function clampToStock(quantity, stockQuantity) {
+  // WHY clamp to stock_quantity: Prevents cart increments past live inventory.
+  if (typeof stockQuantity === "number" && stockQuantity > 0) {
+    return Math.min(quantity, stockQuantity);
+  }
+  return quantity;
+}
+
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => readCartFromStorage());
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -42,6 +50,8 @@ export function CartProvider({ children }) {
 
   function addItem(product, quantity = 1) {
     const addedQty = Math.max(1, Number(quantity) || 1);
+    const stockLimit =
+      typeof product.stock_quantity === "number" ? product.stock_quantity : null;
     setLastAddedAt(Date.now());
     setToastMessage(
       addedQty > 1
@@ -51,9 +61,14 @@ export function CartProvider({ children }) {
     setItems((prev) => {
       const existing = prev.find((item) => item.product_id === product.product_id);
       if (existing) {
+        const nextStock = stockLimit ?? existing.stock_quantity ?? null;
         return prev.map((item) =>
           item.product_id === product.product_id
-            ? { ...item, quantity: item.quantity + addedQty }
+            ? {
+                ...item,
+                stock_quantity: nextStock,
+                quantity: clampToStock(item.quantity + addedQty, nextStock),
+              }
             : item
         );
       }
@@ -63,7 +78,8 @@ export function CartProvider({ children }) {
           product_id: product.product_id,
           name: product.name,
           price: Number(product.unit_price),
-          quantity: addedQty,
+          quantity: clampToStock(addedQty, stockLimit),
+          stock_quantity: stockLimit,
           image_url: product.image_url ?? null,
         },
       ];
@@ -75,7 +91,10 @@ export function CartProvider({ children }) {
       prev
         .map((item) =>
           item.product_id === productId
-            ? { ...item, quantity: item.quantity + delta }
+            ? {
+                ...item,
+                quantity: clampToStock(item.quantity + delta, item.stock_quantity),
+              }
             : item
         )
         .filter((item) => item.quantity > 0)

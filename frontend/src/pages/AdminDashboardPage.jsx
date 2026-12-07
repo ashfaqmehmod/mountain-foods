@@ -46,6 +46,7 @@ export default function AdminDashboardPage() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [editingProduct, setEditingProduct] = useState(null);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -70,6 +71,9 @@ export default function AdminDashboardPage() {
       })
       .catch((error) => {
         if (isMounted) setFeedback({ type: "error", text: error.message });
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
       });
     return () => {
       isMounted = false;
@@ -81,6 +85,7 @@ export default function AdminDashboardPage() {
       setIsScrolled(window.scrollY > 4);
     }
     window.addEventListener("scroll", handleScroll, { passive: true });
+    // WHY cleanup: Removes scroll listener when leaving AdminDashboardPage.
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -89,6 +94,7 @@ export default function AdminDashboardPage() {
       return undefined;
     }
     const timer = window.setTimeout(() => setFeedback({ type: "", text: "" }), 3200);
+    // WHY cleanup: Cancels pending auto-dismiss timer on toast change or unmount.
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
@@ -250,42 +256,50 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          <AdminKpiRow orders={orders} products={products} />
+          {isLoading ? (
+            <div className="p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 text-center text-sm text-stone-500">
+              Loading store overview, inventory, and orders...
+            </div>
+          ) : (
+            <>
+              <AdminKpiRow orders={orders} products={products} />
 
-          {/* WHY key={activeSection}: Triggers a clean fade-up transition
-              each time the admin switches between Overview, Products, and Orders. */}
-          <div key={activeSection} className="animate-fade-up transition-all duration-200">
-            {activeSection === "overview" && (
-              <AdminOverviewPanel
-                orders={orders}
-                products={products}
-                onViewOrders={() => handleSelectSection("orders")}
-                onViewProducts={() => handleSelectSection("products")}
-                onEditProduct={openEditProductModal}
-              />
-            )}
+              {/* WHY key={activeSection}: Triggers a clean fade-up transition
+                  each time the admin switches between Overview, Products, and Orders. */}
+              <div key={activeSection} className="animate-fade-up transition-all duration-200">
+                {activeSection === "overview" && (
+                  <AdminOverviewPanel
+                    orders={orders}
+                    products={products}
+                    onViewOrders={() => handleSelectSection("orders")}
+                    onViewProducts={() => handleSelectSection("products")}
+                    onEditProduct={openEditProductModal}
+                  />
+                )}
 
-            {activeSection === "products" && (
-              <AdminProductsPanel
-                categories={categories}
-                products={products}
-                newCategoryName={newCategoryName}
-                onCategoryNameChange={setNewCategoryName}
-                onCreateCategory={handleCreateCategory}
-                onOpenAddModal={openAddProductModal}
-                onEditProduct={openEditProductModal}
-                onDeleteProduct={handleDeleteProduct}
-              />
-            )}
+                {activeSection === "products" && (
+                  <AdminProductsPanel
+                    categories={categories}
+                    products={products}
+                    newCategoryName={newCategoryName}
+                    onCategoryNameChange={setNewCategoryName}
+                    onCreateCategory={handleCreateCategory}
+                    onOpenAddModal={openAddProductModal}
+                    onEditProduct={openEditProductModal}
+                    onDeleteProduct={handleDeleteProduct}
+                  />
+                )}
 
-            {activeSection === "orders" && (
-              <AdminOrdersTable
-                orders={orders}
-                updatingOrderId={updatingOrderId}
-                onStatusChange={handleOrderStatusChange}
-              />
-            )}
-          </div>
+                {activeSection === "orders" && (
+                  <AdminOrdersTable
+                    orders={orders}
+                    updatingOrderId={updatingOrderId}
+                    onStatusChange={handleOrderStatusChange}
+                  />
+                )}
+              </div>
+            </>
+          )}
         </main>
       </div>
 

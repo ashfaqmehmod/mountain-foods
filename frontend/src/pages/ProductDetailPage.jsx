@@ -22,6 +22,17 @@ import {
   resolveImageUrl,
 } from "../services/api";
 
+function getAddButtonLabel(isOutOfStock, maxAddable, unitPrice, quantity) {
+  if (isOutOfStock) {
+    return "Out of Stock";
+  }
+  if (maxAddable <= 0) {
+    return "Maximum Stock Added";
+  }
+  const safeQuantity = Math.min(quantity, maxAddable);
+  return `Add to Cart · ${formatRupees(Number(unitPrice) * safeQuantity)}`;
+}
+
 function getStockBadge(product) {
   if (product.is_discontinued || product.stock_quantity <= 0) {
     return { label: "Out of Stock", className: "bg-red-50 text-red-700 border-red-200" };
@@ -300,18 +311,14 @@ export default function ProductDetailPage() {
                   type="button"
                   disabled={isOutOfStock || maxAddable <= 0}
                   onClick={() => {
-                    addItem(product, quantity);
+                    addItem(product, Math.min(quantity, maxAddable));
                     setQuantity(1);
                   }}
                   className="w-full py-3 px-5 rounded-xl bg-emerald-950 text-amber-50 text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-emerald-900 active:scale-95 transition-[background-color,transform] duration-150 disabled:bg-stone-200 disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer shadow-xs"
                 >
                   <ShoppingBagIcon className="w-4 h-4" />
                   <span>
-                    {isOutOfStock
-                      ? "Out of Stock"
-                      : maxAddable <= 0
-                      ? "Maximum Stock Added"
-                      : `Add to Cart · ${formatRupees(Number(product.unit_price) * quantity)}`}
+                    {getAddButtonLabel(isOutOfStock, maxAddable, product.unit_price, quantity)}
                   </span>
                 </button>
 

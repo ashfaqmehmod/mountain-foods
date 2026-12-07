@@ -1,6 +1,7 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import {
   clearStoredSession,
+  fetchCurrentUser,
   getStoredToken,
   getStoredUser,
   loginUser,
@@ -13,6 +14,31 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getStoredToken());
   const [user, setUser] = useState(() => getStoredUser());
+
+  useEffect(() => {
+    if (!token) {
+      return undefined;
+    }
+    // WHY validate stored token: Clears stale localStorage sessions on 401
+    // (expired JWT or rotated key) while ignoring transient network errors.
+    let isMounted = true;
+    fetchCurrentUser()
+      .then((freshUser) => {
+        if (!isMounted) return;
+        setStoredSession(token, freshUser);
+        setUser(freshUser);
+      })
+      .catch((error) => {
+        if (isMounted && error?.status === 401) {
+          clearStoredSession();
+          setToken(null);
+          setUser(null);
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [token]);
 
   function saveSession(authResponse) {
     // WHY never clear guest_cart here: Guest shoppers keep their selected items

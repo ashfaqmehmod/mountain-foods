@@ -56,9 +56,13 @@ export default function CartItemRow({ item, onUpdateQuantity, onRemove }) {
           </span>
           <button
             type="button"
+            disabled={
+              typeof item.stock_quantity === "number" &&
+              item.quantity >= item.stock_quantity
+            }
             onClick={() => onUpdateQuantity(item.product_id, 1)}
             aria-label={`Increase quantity for ${item.name}`}
-            className="p-2 text-stone-700 hover:bg-white hover:shadow-2xs active:scale-95 rounded-lg transition-all cursor-pointer"
+            className="p-2 text-stone-700 hover:bg-white hover:shadow-2xs active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition-all cursor-pointer"
           >
             <PlusIcon className="w-3.5 h-3.5" />
           </button>

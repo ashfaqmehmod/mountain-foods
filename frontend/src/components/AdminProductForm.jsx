@@ -25,6 +25,13 @@ function handlePreviewError(event) {
   event.currentTarget.src = PLACEHOLDER_IMAGE;
 }
 
+function getSubmitLabel(isSubmitting, editingProduct) {
+  if (isSubmitting) {
+    return "Saving...";
+  }
+  return editingProduct ? "Save Product Changes" : "Create Product";
+}
+
 export default function AdminProductForm({
   categories,
   editingProduct,
@@ -99,6 +106,7 @@ export default function AdminProductForm({
               name="sku"
               value={form.sku}
               onChange={handleChange}
+              minLength={3}
               placeholder="e.g. RIC-101"
               className={FIELD_CLASS}
             />
@@ -162,7 +170,9 @@ export default function AdminProductForm({
             Image Path (optional)
           </label>
           <div className="flex items-center gap-3">
+            {/* WHY key={form.image_url}: Remounts the preview so onError resets after a prior invalid URL. */}
             <img
+              key={form.image_url}
               src={resolveImageUrl(form.image_url)}
               alt="Preview"
               onError={handlePreviewError}
@@ -192,11 +202,7 @@ export default function AdminProductForm({
           disabled={isSubmitting}
           className="px-4 py-2 rounded-xl bg-emerald-950 text-amber-50 text-sm font-semibold hover:bg-emerald-900 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer shadow-xs"
         >
-          {isSubmitting
-            ? "Saving..."
-            : editingProduct
-            ? "Save Product Changes"
-            : "Create Product"}
+          {getSubmitLabel(isSubmitting, editingProduct)}
         </button>
       </div>
     </form>

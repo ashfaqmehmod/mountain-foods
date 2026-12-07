@@ -86,6 +86,12 @@ async function extractApiErrorMessage(response) {
   return `Request failed (${response.status})`;
 }
 
+async function createApiError(response) {
+  const error = new Error(await extractApiErrorMessage(response));
+  error.status = response.status;
+  return error;
+}
+
 function buildAuthHeaders(extraHeaders = {}) {
   const token = getStoredToken();
   if (!token) {
@@ -98,7 +104,7 @@ export async function fetchJsonFromApi(path, queryParams = {}) {
   const url = `${API_BASE_URL}${path}${buildQueryString(queryParams)}`;
   const response = await fetch(url, { headers: buildAuthHeaders() });
   if (!response.ok) {
-    throw new Error(await extractApiErrorMessage(response));
+    throw await createApiError(response);
   }
   return response.json();
 }
@@ -113,7 +119,7 @@ export async function sendJsonToApi(path, method, payload = null) {
   }
   const response = await fetch(`${API_BASE_URL}${path}`, options);
   if (!response.ok) {
-    throw new Error(await extractApiErrorMessage(response));
+    throw await createApiError(response);
   }
   // WHY 204 check: DELETE endpoints return 204 No Content with an empty body,
   // so calling `response.json()` on them would throw a SyntaxError.
@@ -125,6 +131,7 @@ export async function sendJsonToApi(path, method, payload = null) {
 
 export const signupUser = (payload) => sendJsonToApi("/auth/signup", "POST", payload);
 export const loginUser = (payload) => sendJsonToApi("/auth/login", "POST", payload);
+export const fetchCurrentUser = () => fetchJsonFromApi("/auth/me");
 export const fetchCategories = () => fetchJsonFromApi("/categories");
 export const fetchProducts = (params = {}) => fetchJsonFromApi("/products", params);
 export const fetchProductById = (id) => fetchJsonFromApi(`/products/${id}`);
