@@ -100,9 +100,33 @@ def place_order(
     return crud.save_order(session, order)
 
 
+def _restore_order_stock(session: Session, order: Order) -> None:
+    # WHY sorted product_id locks: Matches checkout lock order to prevent deadlocks.
+    for item in sorted(order.items, key=lambda entry: entry.product_id):
+        product = crud.get_product_for_update(session, item.product_id)
+        if product is not None:
+            product.stock_quantity += item.quantity
+            session.add(product)
+
+
 def update_order_status(
     session: Session, order: Order, new_status: OrderStatus
 ) -> Order:
+    if order.status == new_status:
+        return order
+    if order.status == OrderStatus.cancelled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cancelled orders cannot be reopened.",
+        )
+    if order.status == OrderStatus.delivered:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Delivered orders cannot change status.",
+        )
+    if new_status == OrderStatus.cancelled:
+        # WHY restore on cancel: Returns reserved inventory in the same transaction.
+        _restore_order_stock(session, order)
     order.status = new_status
     _sync_delivered_timestamp(order)
     return crud.save_order(session, order)

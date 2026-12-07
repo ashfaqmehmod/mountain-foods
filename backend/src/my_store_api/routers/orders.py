@@ -29,7 +29,8 @@ def list_my_orders(
 
 
 @router.get("/{order_id}", response_model=OrderDetail)
-def get_order(order: OrderDep, current_user: CurrentUserDep) -> Any:
+# WHY current_user first: Enforces 401 before OrderDep looks up order_id.
+def get_order(current_user: CurrentUserDep, order: OrderDep) -> Any:
     if (
         current_user.role != UserRole.admin
         and order.user_id != current_user.id

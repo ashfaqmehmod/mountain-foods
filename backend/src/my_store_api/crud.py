@@ -189,7 +189,11 @@ def list_orders(
     if order_status is not None:
         statement = statement.where(Order.status == order_status)
     if city is not None:
-        statement = statement.join(Customer).join(City).where(City.name == city)
+        statement = (
+            statement.join(Customer)
+            .join(City)
+            .where(City.name == city, col(Customer.deleted_at).is_(None))
+        )
     ordered = statement.order_by(col(Order.order_id).desc()).offset(offset).limit(limit)
     return list(session.exec(ordered).all())
 

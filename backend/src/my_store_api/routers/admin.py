@@ -1,9 +1,9 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from .. import crud
-from ..dependencies import AdminUserDep, OrderDep, ProductDep, SessionDep
+from ..dependencies import OrderDep, ProductDep, SessionDep, require_admin
 from ..models import OrderStatus
 from ..schemas import (
     CategoryCreate,
@@ -16,7 +16,13 @@ from ..schemas import (
 )
 from ..services import catalog_service, order_service
 
-router = APIRouter(prefix="/admin", tags=["admin"])
+# WHY router-level require_admin: Runs auth/role checks before path-ID loaders
+# (ProductDep/OrderDep) so non-admins receive 401/403 instead of 404 enumeration.
+router = APIRouter(
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.post(
@@ -26,7 +32,6 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 )
 def admin_create_category(
     payload: CategoryCreate,
-    _admin: AdminUserDep,
     session: SessionDep,
 ) -> Any:
     return catalog_service.create_category(session, payload)
@@ -39,7 +44,6 @@ def admin_create_category(
 )
 def admin_create_product(
     payload: ProductCreate,
-    _admin: AdminUserDep,
     session: SessionDep,
 ) -> Any:
     return catalog_service.create_product(session, payload)
@@ -49,7 +53,6 @@ def admin_create_product(
 def admin_replace_product(
     product: ProductDep,
     payload: ProductReplace,
-    _admin: AdminUserDep,
     session: SessionDep,
 ) -> Any:
     return catalog_service.replace_product(session, product, payload)
@@ -58,7 +61,6 @@ def admin_replace_product(
 @router.delete("/products/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
 def admin_delete_product(
     product: ProductDep,
-    _admin: AdminUserDep,
     session: SessionDep,
 ) -> Response:
     catalog_service.soft_delete_product(session, product)
@@ -67,7 +69,6 @@ def admin_delete_product(
 
 @router.get("/orders", response_model=list[OrderDetail])
 def admin_list_orders(
-    _admin: AdminUserDep,
     session: SessionDep,
     order_status: Annotated[OrderStatus | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
@@ -82,7 +83,6 @@ def admin_list_orders(
 def admin_update_order_status(
     order: OrderDep,
     payload: OrderStatusUpdate,
-    _admin: AdminUserDep,
     session: SessionDep,
 ) -> Any:
     return order_service.update_order_status(session, order, payload.status)

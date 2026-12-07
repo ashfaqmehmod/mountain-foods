@@ -1,4 +1,4 @@
-"""Idempotent local development seed script for Dastarkhwan Market (my-store)."""
+"""Idempotent local development seed script for Zaiqa Mart (my-store)."""
 
 import os
 from decimal import Decimal
@@ -44,7 +44,7 @@ def _ensure_default_supplier(session: Session) -> Supplier:
     assert city.city_id is not None
 
     supplier = Supplier(
-        name="Dastarkhwan Market Supply",
+        name="Zaiqa Mart Supply",
         city_id=city.city_id,
         phone="021-5550100",
     )
@@ -105,7 +105,13 @@ def _ensure_products(
 ) -> None:
     assert supplier.supplier_id is not None
     for sku, name, category_name, price, stock in SEED_PRODUCTS:
-        if session.exec(select(Product).where(Product.sku == sku)).first():
+        existing = session.exec(select(Product).where(Product.sku == sku)).first()
+        if existing is not None:
+            # WHY restore deleted_at: Keeps seeding idempotent if a seeded SKU
+            # was previously soft-deleted during manual or automated testing.
+            if existing.deleted_at is not None:
+                existing.deleted_at = None
+                session.add(existing)
             continue
         category = categories[category_name]
         assert category.category_id is not None

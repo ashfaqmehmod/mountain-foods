@@ -291,3 +291,90 @@ def test_seeded_accounts_and_product_404() -> None:
     assert user_login.status_code == 200
     assert user_login.json()["user"]["role"] == "customer"
     assert client.get("/products/999999").status_code == 404
+
+
+def _create_temp_product(admin_headers: dict[str, str], stock: int) -> tuple[int, int]:
+    cat = client.post(
+        "/admin/categories",
+        headers=admin_headers,
+        json={"name": f"Cancel Test {uuid4().hex[:6]}"},
+    ).json()
+    cat_id = int(cat["category_id"])
+    prod = client.post(
+        "/admin/products",
+        headers=admin_headers,
+        json={
+            "name": "Cancel Test Basmati 1 kg",
+            "category_id": cat_id,
+            "unit_price": "450.00",
+            "stock_quantity": stock,
+        },
+    ).json()
+    return cat_id, int(prod["product_id"])
+
+
+def test_auth_guards_run_before_missing_resource_404() -> None:
+    sample = {
+        "name": "Nope",
+        "category_id": 1,
+        "unit_price": "100.00",
+        "stock_quantity": 5,
+    }
+    assert client.put("/admin/products/999999", json=sample).status_code == 401
+    assert client.delete("/admin/products/999999").status_code == 401
+    patch_url = "/admin/orders/999999/status"
+    assert client.patch(patch_url, json={"status": "confirmed"}).status_code == 401
+    assert client.get("/orders/999999").status_code == 401
+    user_ids: list[int] = []
+    try:
+        token, user_id, _ = _signup_customer()
+        user_ids.append(user_id)
+        hdrs = _auth_header(token)
+        put_res = client.put("/admin/products/999999", headers=hdrs, json=sample)
+        assert put_res.status_code == 403
+        assert client.delete("/admin/products/999999", headers=hdrs).status_code == 403
+        patch_res = client.patch(
+            patch_url, headers=hdrs, json={"status": "confirmed"}
+        )
+        assert patch_res.status_code == 403
+    finally:
+        _cleanup_test_artifacts(user_ids=user_ids)
+
+
+def test_cancel_order_restores_stock_and_blocks_terminal_changes() -> None:
+    admin_hdrs = _auth_header(_login_seeded_admin())
+    category_ids: list[int] = []
+    product_ids: list[int] = []
+    order_ids: list[int] = []
+    user_ids: list[int] = []
+    try:
+        cat_id, prod_id = _create_temp_product(admin_hdrs, stock=10)
+        category_ids.append(cat_id)
+        product_ids.append(prod_id)
+        cust_token, cust_id, _ = _signup_customer()
+        user_ids.append(cust_id)
+        order = client.post(
+            "/orders",
+            headers=_auth_header(cust_token),
+            json={"items": [{"product_id": prod_id, "quantity": 3}]},
+        )
+        order_id = int(order.json()["order_id"])
+        order_ids.append(order_id)
+        assert client.get(f"/products/{prod_id}").json()["stock_quantity"] == 7
+        status_url = f"/admin/orders/{order_id}/status"
+        cancel_res = client.patch(
+            status_url, headers=admin_hdrs, json={"status": "cancelled"}
+        )
+        assert cancel_res.status_code == 200
+        assert client.get(f"/products/{prod_id}").json()["stock_quantity"] == 10
+        reopen_res = client.patch(
+            status_url, headers=admin_hdrs, json={"status": "confirmed"}
+        )
+        assert reopen_res.status_code == 400
+    finally:
+        _cleanup_test_artifacts(
+            category_ids=category_ids,
+            product_ids=product_ids,
+            order_ids=order_ids,
+            user_ids=user_ids,
+        )
