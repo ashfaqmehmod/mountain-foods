@@ -35,5 +35,5 @@ bruno/
 ```
 
 ## Usage Notes
-- Select the **`Local`** environment (`environments/Local.bru`) before running requests.
+- Select the **`Local`** environment (`environments/Local.bru`) before running requests, and set its secret variables `adminPassword` and `customerPassword` to match `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` in `backend/.env`.
 - Keep all `.bru` files saved as **UTF-8 without BOM** with explicit `assert` blocks so Bruno parses and validates responses cleanly.

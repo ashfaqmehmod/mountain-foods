@@ -54,8 +54,8 @@ Visit `http://localhost:5173`.
 
 ## Local Demo Credentials
 Configured via `SEED_ADMIN_PASSWORD` / `SEED_USER_PASSWORD` in `backend/.env` when running `backend/seed.py`:
-- **Admin Console (`/admin`):** `admin@store.com` / `Admin123!`
-- **Customer Account:** `user@store.com` / `User123!`
+- **Admin Console (`/admin`):** `admin@store.com` / `<SEED_ADMIN_PASSWORD from backend/.env>`
+- **Customer Account:** `user@store.com` / `<SEED_USER_PASSWORD from backend/.env>`
 
 ## Key API Endpoints
 | Area | Method & Path | Access | Description |

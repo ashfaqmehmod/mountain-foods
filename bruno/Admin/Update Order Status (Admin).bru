@@ -5,7 +5,7 @@ meta {
 }
 
 patch {
-  url: http://127.0.0.1:8000/admin/orders/{{orderId}}/status
+  url: {{baseUrl}}/admin/orders/{{orderId}}/status
   body: json
   auth: bearer
 }

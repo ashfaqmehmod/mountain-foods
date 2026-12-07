@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: http://127.0.0.1:8000/auth/login
+  url: {{baseUrl}}/auth/login
   body: json
   auth: none
 }
@@ -13,7 +13,7 @@ post {
 body:json {
   {
     "email": "user@store.com",
-    "password": "User123!"
+    "password": "{{customerPassword}}"
   }
 }
 
