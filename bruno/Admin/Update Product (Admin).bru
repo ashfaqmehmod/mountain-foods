@@ -1,0 +1,29 @@
+meta {
+  name: Update Product (Admin)
+  type: http
+  seq: 4
+}
+
+put {
+  url: http://127.0.0.1:8000/admin/products/{{adminProductId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Bruno Admin Basmati Rice 2 kg Updated",
+    "category_id": 1,
+    "unit_price": "1350.00",
+    "stock_quantity": 40
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.stock_quantity: eq 40
+}

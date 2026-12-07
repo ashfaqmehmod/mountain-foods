@@ -1,0 +1,30 @@
+meta {
+  name: Login Admin
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://127.0.0.1:8000/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@store.com",
+    "password": "Admin123!"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.access_token) {
+    bru.setVar("adminToken", res.body.access_token);
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.access_token: isDefined
+  res.body.user.role: eq admin
+}

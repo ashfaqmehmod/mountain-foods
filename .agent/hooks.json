@@ -1,0 +1,27 @@
+{
+  "session-context": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./hooks/session-context.ps1",
+        "timeout": 10
+      }
+    ]
+  },
+  "safety-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./hooks/safety-guard.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+# Starts an empty PostgreSQL 16 database for my-store.
+# Schema is managed via Alembic (`uv run alembic upgrade head` in backend/).
+# To reset from scratch: docker compose down -v
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: my-store-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: my_store
+    ports:
+      - "5434:5432"
+    volumes:
+      - my_store_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d my_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  my_store_pgdata:

@@ -1,0 +1,30 @@
+meta {
+  name: Login Customer
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://127.0.0.1:8000/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "user@store.com",
+    "password": "User123!"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.access_token) {
+    bru.setVar("customerToken", res.body.access_token);
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.access_token: isDefined
+  res.body.user.role: eq customer
+}

@@ -1,0 +1,16 @@
+meta {
+  name: List Products
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://127.0.0.1:8000/products
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.length: gte 8
+}

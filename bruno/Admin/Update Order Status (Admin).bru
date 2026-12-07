@@ -1,0 +1,26 @@
+meta {
+  name: Update Order Status (Admin)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: http://127.0.0.1:8000/admin/orders/{{orderId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "status": "confirmed"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq confirmed
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Create Product (Admin)
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://127.0.0.1:8000/admin/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "sku": "{{adminSku}}",
+    "name": "Bruno Admin Basmati Rice 2 kg",
+    "category_id": 1,
+    "unit_price": "1250.00",
+    "stock_quantity": 25
+  }
+}
+
+script:pre-request {
+  bru.setVar("adminSku", "BRU-" + Date.now());
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.product_id) {
+    bru.setVar("adminProductId", res.body.product_id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.name: eq Bruno Admin Basmati Rice 2 kg
+}

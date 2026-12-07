@@ -1,0 +1,38 @@
+meta {
+  name: Place Order (Customer)
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://127.0.0.1:8000/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 1
+      }
+    ]
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.order_id) {
+    bru.setVar("orderId", res.body.order_id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq pending
+  res.body.items.length: eq 1
+}
