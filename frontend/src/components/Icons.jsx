@@ -262,3 +262,60 @@ export function TagIcon({ className }) {
     </IconFrame>
   );
 }
+
+export function SparklesIcon({ className }) {
+  return (
+    <IconFrame className={className}>
+      <path d="m12 3 1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z" />
+      <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+    </IconFrame>
+  );
+}
+
+export function RepeatIcon({ className }) {
+  return (
+    <IconFrame className={className}>
+      <path d="m17 2 4 4-4 4" />
+      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+      <path d="m7 22-4-4 4-4" />
+      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+    </IconFrame>
+  );
+}
+
+export function MessageSquareIcon({ className }) {
+  return (
+    <IconFrame className={className}>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </IconFrame>
+  );
+}
+
+export function StarIcon({ className, filled = false }) {
+  return (
+    <IconFrame className={className}>
+      <path
+        fill={filled ? "currentColor" : "none"}
+        d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z"
+      />
+    </IconFrame>
+  );
+}
+
+export function MapPinIcon({ className }) {
+  return (
+    <IconFrame className={className}>
+      <path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10Z" />
+      <circle cx="12" cy="11" r="2" />
+    </IconFrame>
+  );
+}
+
+export function CameraIcon({ className }) {
+  return (
+    <IconFrame className={className}>
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </IconFrame>
+  );
+}

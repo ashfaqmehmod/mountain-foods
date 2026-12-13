@@ -1,35 +1,40 @@
 // ============================================================================
-// STOREFRONT PAGE (frontend/src/pages/StorefrontPage.jsx)
+// SWAP POINT MARKETPLACE HOME (frontend/src/pages/StorefrontPage.jsx)
 // ============================================================================
-// Flow:
-//   1. Render HeroBanner & 3-column trust strip on default browse view
-//   2. Sync category & search filters with Layout's header & CategoryMegaMenu
-//   3. Paginate `GET /products` to 12 items per page with CartContext steppers
+// Displays SwapHeroBanner, multi-criteria marketplace filters (keyword, category,
+// city, condition, min/max PKR value), ListingCard grid, and PaginationBar.
 // ============================================================================
 
-import { useEffect, useMemo, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import HeroBanner from "../components/HeroBanner";
+import { useEffect, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import ListingCard from "../components/ListingCard";
 import PaginationBar from "../components/PaginationBar";
-import ProductCard from "../components/ProductCard";
-import { useCart } from "../context/CartContext";
-import { fetchCategories, fetchProducts } from "../services/api";
+import SwapHeroBanner from "../components/SwapHeroBanner";
+import { fetchCategories, fetchCities, fetchListings } from "../services/api";
 
-const PRODUCTS_PER_PAGE = 12;
+const ITEMS_PER_PAGE = 12;
 
-function ProductGridSkeleton() {
+const CONDITION_OPTIONS = [
+  { value: "", label: "All Conditions" },
+  { value: "new", label: "New" },
+  { value: "like_new", label: "Like New" },
+  { value: "good", label: "Good" },
+  { value: "fair", label: "Fair" },
+];
+
+function ListingGridSkeleton() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {Array.from({ length: 8 }).map((_, index) => (
         <div
           key={index}
-          className="rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 overflow-hidden animate-pulse"
+          className="rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 overflow-hidden animate-pulse"
         >
-          <div className="aspect-[4/3] bg-stone-200/70" />
+          <div className="aspect-[4/3] bg-slate-200/70" />
           <div className="p-4 space-y-3">
-            <div className="h-4 w-24 rounded bg-stone-200/80" />
-            <div className="h-5 w-3/4 rounded bg-stone-200/80" />
-            <div className="h-9 w-full rounded-xl bg-stone-200/70" />
+            <div className="h-4 w-24 rounded bg-slate-200/80" />
+            <div className="h-5 w-3/4 rounded bg-slate-200/80" />
+            <div className="h-9 w-full rounded-xl bg-slate-200/70" />
           </div>
         </div>
       ))}
@@ -41,29 +46,30 @@ export default function StorefrontPage() {
   const outlet = useOutletContext() ?? {};
   const searchQuery = outlet.searchQuery ?? "";
   const setSearchQuery = outlet.setSearchQuery;
-  const [localCategoryId, setLocalCategoryId] = useState("");
-  const selectedCategoryId = outlet.selectedCategoryId ?? localCategoryId;
-  const setSelectedCategoryId =
-    outlet.setSelectedCategoryId ?? setLocalCategoryId;
 
-  const { items, addItem, updateQuantity } = useCart();
-  const [localCategories, setLocalCategories] = useState([]);
-  const categories = outlet.categories?.length
-    ? outlet.categories
-    : localCategories;
-
-  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState(outlet.categories ?? []);
+  const [cities, setCities] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
+  const [cityId, setCityId] = useState("");
+  const [condition, setCondition] = useState("");
+  const [minValue, setMinValue] = useState("");
+  const [maxValue, setMaxValue] = useState("");
+  const [listings, setListings] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (outlet.categories?.length) {
-      return undefined;
-    }
     let isMounted = true;
-    fetchCategories()
-      .then((data) => isMounted && setLocalCategories(data))
+    Promise.all([
+      outlet.categories?.length ? Promise.resolve(outlet.categories) : fetchCategories(),
+      fetchCities(),
+    ])
+      .then(([cats, cityList]) => {
+        if (!isMounted) return;
+        setCategories(cats);
+        setCities(cityList);
+      })
       .catch((error) => isMounted && setErrorMessage(error.message));
     return () => {
       isMounted = false;
@@ -72,24 +78,25 @@ export default function StorefrontPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedCategoryId, searchQuery]);
+  }, [searchQuery, categoryId, cityId, condition, minValue, maxValue]);
 
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     setErrorMessage("");
 
-    const isPantryBundle = selectedCategoryId === "bundle:pantry";
-
-    // WHY debounce timer inside effect: Avoids firing an API call on every
-    // single keystroke while typing in the header search bar.
+    // WHY debounce: Avoids spamming GET /listings while typing search or PKR bounds.
     const timer = window.setTimeout(() => {
-      fetchProducts({
-        category_id: !isPantryBundle && selectedCategoryId ? selectedCategoryId : undefined,
+      fetchListings({
+        category_id: categoryId || undefined,
+        city_id: cityId || undefined,
+        condition: condition || undefined,
+        min_value: minValue || undefined,
+        max_value: maxValue || undefined,
         search: searchQuery.trim() || undefined,
         limit: 100,
       })
-        .then((data) => isMounted && setProducts(data))
+        .then((data) => isMounted && setListings(data))
         .catch((error) => isMounted && setErrorMessage(error.message))
         .finally(() => isMounted && setLoading(false));
     }, 200);
@@ -98,185 +105,169 @@ export default function StorefrontPage() {
       isMounted = false;
       window.clearTimeout(timer);
     };
-  }, [selectedCategoryId, searchQuery]);
-
-  // WHY Map lookups: Give O(1) category names and cart quantities inside cards.
-  const categoryNameById = useMemo(
-    () => new Map(categories.map((cat) => [cat.category_id, cat.name])),
-    [categories],
-  );
-
-  const cartQuantityByProductId = useMemo(
-    () => new Map(items.map((item) => [item.product_id, item.quantity])),
-    [items],
-  );
-
-  const isPantryBundle = selectedCategoryId === "bundle:pantry";
-  // WHY filter client-side for Pantry Bundle: Lets the mega-menu promo combine
-  // Spices & Rice without changing backend query schemas.
-  const displayedProducts = useMemo(() => {
-    if (!isPantryBundle) {
-      return products;
-    }
-    return products.filter((product) => {
-      const catName = categoryNameById.get(product.category_id) ?? "";
-      return /rice|spice/i.test(catName);
-    });
-  }, [isPantryBundle, products, categoryNameById]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(displayedProducts.length / PRODUCTS_PER_PAGE),
-  );
-  const safePage = Math.min(currentPage, totalPages);
-  const visibleProducts = displayedProducts.slice(
-    (safePage - 1) * PRODUCTS_PER_PAGE,
-    safePage * PRODUCTS_PER_PAGE,
-  );
-
-  const hasActiveFilters = Boolean(selectedCategoryId || searchQuery.trim());
-
-  function handleSelectCategoryKeyword(keyword) {
-    const matched = categories.find((cat) =>
-      cat.name.toLowerCase().includes(keyword.toLowerCase()),
-    );
-    if (matched) {
-      setSelectedCategoryId(String(matched.category_id));
-    }
-    document
-      .getElementById("catalog-grid")
-      ?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function handlePageChange(nextPage) {
-    setCurrentPage(nextPage);
-    document
-      .getElementById("catalog-grid")
-      ?.scrollIntoView({ behavior: "smooth" });
-  }
+  }, [searchQuery, categoryId, cityId, condition, minValue, maxValue]);
 
   function handleResetFilters() {
-    setSelectedCategoryId("");
     setSearchQuery?.("");
+    setCategoryId("");
+    setCityId("");
+    setCondition("");
+    setMinValue("");
+    setMaxValue("");
   }
 
-  return (
-    <div className="space-y-8">
-      {!searchQuery.trim() && (
-        <HeroBanner onSelectCategoryKeyword={handleSelectCategoryKeyword} />
-      )}
+  const totalPages = Math.max(1, Math.ceil(listings.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageListings = listings.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
-      <section id="catalog-grid" className="scroll-mt-24 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+  return (
+    <div className="space-y-6">
+      <SwapHeroBanner />
+
+      <section
+        id="marketplace-grid"
+        className="rounded-2xl bg-white/80 backdrop-blur-md border border-white/90 ring-1 ring-slate-900/5 p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-              {searchQuery.trim()
-                ? `Results for "${searchQuery.trim()}"`
-                : isPantryBundle
-                ? "Pantry Essentials Bundle (Spices & Rice)"
-                : "Browse Pantry & Groceries"}
-            </h2>
-            <p className="text-xs sm:text-sm text-stone-500">
-              {loading
-                ? "Updating catalog..."
-                : `${displayedProducts.length} item${displayedProducts.length === 1 ? "" : "s"} available`}
+            <h2 className="text-base font-bold text-slate-900">Active Exchange Listings</h2>
+            <p className="text-xs text-slate-500">
+              Every active listing has passed owner review or moderation checks.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
 
-          {hasActiveFilters && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <select
+            aria-label="Filter by category"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+          >
+            <option value="">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat.category_id} value={cat.category_id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by city"
+            value={cityId}
+            onChange={(e) => setCityId(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+          >
+            <option value="">All Cities (Pakistan)</option>
+            {cities.map((city) => (
+              <option key={city.city_id} value={city.city_id}>
+                {city.name} ({city.province})
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by condition"
+            value={condition}
+            onChange={(e) => setCondition(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+          >
+            {CONDITION_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="number"
+            min="0"
+            value={minValue}
+            onChange={(e) => setMinValue(e.target.value)}
+            placeholder="Min PKR value"
+            aria-label="Minimum PKR value"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+          />
+
+          <input
+            type="number"
+            min="0"
+            value={maxValue}
+            onChange={(e) => setMaxValue(e.target.value)}
+            placeholder="Max PKR value"
+            aria-label="Maximum PKR value"
+            className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+          />
+        </div>
+      </section>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-800"
+        >
+          {errorMessage}
+        </div>
+      )}
+
+      {loading ? (
+        <ListingGridSkeleton />
+      ) : pageListings.length === 0 ? (
+        <div className="rounded-3xl bg-white/80 border border-slate-200 p-10 text-center space-y-3">
+          <h3 className="text-base font-bold text-slate-900">
+            No matching listings found
+          </h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Try clearing some filters or list your own item so AI can suggest potential swaps.
+          </p>
+          <div className="flex items-center justify-center gap-2 pt-1">
             <button
               type="button"
               onClick={handleResetFilters}
-              className="self-start sm:self-auto text-xs font-semibold text-emerald-800 hover:text-emerald-900 underline cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
             >
-              Reset filters
+              Show All Listings
             </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedCategoryId("")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium border active:scale-95 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer ${
-              selectedCategoryId === ""
-                ? "bg-emerald-950 border-emerald-950 text-amber-50 shadow-2xs"
-                : "bg-white/75 backdrop-blur-sm border-white/90 ring-1 ring-emerald-950/5 text-stone-700 hover:bg-white"
-            }`}
-          >
-            All Categories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.category_id}
-              type="button"
-              onClick={() => setSelectedCategoryId(String(cat.category_id))}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border active:scale-95 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer ${
-                selectedCategoryId === String(cat.category_id)
-                  ? "bg-emerald-950 border-emerald-950 text-amber-50 shadow-2xs"
-                  : "bg-white/75 backdrop-blur-sm border-white/90 ring-1 ring-emerald-950/5 text-stone-700 hover:bg-white"
-              }`}
+            <Link
+              to="/listings/new"
+              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-orange-600 transition-colors"
             >
-              {cat.name}
-            </button>
-          ))}
+              List an Item
+            </Link>
+          </div>
         </div>
-
-        {errorMessage && (
-          <div
-            role="alert"
-            className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800"
-          >
-            {errorMessage}
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {pageListings.map((listing) => (
+              <ListingCard key={listing.product_id} listing={listing} />
+            ))}
           </div>
-        )}
 
-        {loading ? (
-          <ProductGridSkeleton />
-        ) : visibleProducts.length === 0 ? (
-          <div className="py-12 px-6 text-center bg-white/80 backdrop-blur-md rounded-2xl border border-white/85 ring-1 ring-emerald-950/5 shadow-sm space-y-3">
-            <p className="text-sm font-medium text-stone-700">
-              No products matched your current filters.
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="px-4 py-2 rounded-xl bg-emerald-950 text-amber-50 text-xs font-semibold hover:bg-emerald-900 active:scale-95 transition-transform cursor-pointer"
-              >
-                Show All Products
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {visibleProducts.map((product) => (
-                <ProductCard
-                  key={product.product_id}
-                  product={product}
-                  categoryName={
-                    categoryNameById.get(product.category_id) ?? "General"
-                  }
-                  cartQuantity={
-                    cartQuantityByProductId.get(product.product_id) ?? 0
-                  }
-                  onAddToCart={addItem}
-                  onUpdateQuantity={updateQuantity}
-                />
-              ))}
-            </div>
-
-            <PaginationBar
-              currentPage={safePage}
-              totalPages={totalPages}
-              totalItems={displayedProducts.length}
-              pageSize={PRODUCTS_PER_PAGE}
-              onPageChange={handlePageChange}
-            />
-          </>
-        )}
-      </section>
+          <PaginationBar
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={listings.length}
+            pageSize={ITEMS_PER_PAGE}
+            onPageChange={(nextPage) => {
+              setCurrentPage(nextPage);
+              document
+                .getElementById("marketplace-grid")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }

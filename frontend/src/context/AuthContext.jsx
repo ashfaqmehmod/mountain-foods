@@ -70,6 +70,7 @@ export function AuthProvider({ children }) {
     token,
     isAuthenticated: Boolean(token && user),
     isAdmin: user?.role === "admin",
+    isModerator: user?.role === "admin" || user?.role === "moderator",
     login,
     signup,
     logout,

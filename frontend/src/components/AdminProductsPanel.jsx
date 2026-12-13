@@ -24,7 +24,7 @@ function getAdminStockBadge(stockQuantity) {
   }
   return {
     label: `${stockQuantity} in stock`,
-    className: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    className: "bg-teal-50 text-teal-800 border-teal-200",
   };
 }
 
@@ -51,10 +51,10 @@ export default function AdminProductsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/80 ring-1 ring-emerald-950/5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-white/75 backdrop-blur-md border border-white/80 ring-1 ring-slate-900/5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <form onSubmit={onCreateCategory} className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex items-center">
-            <TagIcon className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+            <TagIcon className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
             <input
               type="text"
               value={newCategoryName}
@@ -63,12 +63,12 @@ export default function AdminProductsPanel({
               required
               minLength={2}
               aria-label="New category name"
-              className="pl-10 pr-3.5 py-2 rounded-xl bg-white/85 border border-stone-200/90 text-sm text-stone-900 placeholder:text-stone-400 w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 transition-colors"
+              className="pl-10 pr-3.5 py-2 rounded-xl bg-white/85 border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-colors"
             />
           </div>
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-xl border border-stone-200/90 bg-white/85 text-stone-800 text-xs font-semibold hover:bg-stone-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-slate-200/90 bg-white/85 text-slate-800 text-xs font-semibold hover:bg-slate-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
           >
             Add Category
           </button>
@@ -77,16 +77,16 @@ export default function AdminProductsPanel({
         <button
           type="button"
           onClick={onOpenAddModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-950 text-amber-50 text-sm font-semibold hover:bg-emerald-900 active:scale-95 transition-all duration-150 shadow-xs cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-slate-50 text-sm font-semibold hover:bg-slate-800 active:scale-95 transition-all duration-150 shadow-xs cursor-pointer shrink-0"
         >
           <PlusIcon className="w-4 h-4" />
           <span>Add New Product</span>
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 shadow-md shadow-emerald-950/5">
+      <div className="overflow-x-auto rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 shadow-md shadow-slate-900/5">
         <table className="w-full text-left text-sm">
-          <thead className="bg-stone-50/70 border-b border-stone-200/70 text-xs font-medium text-stone-500">
+          <thead className="bg-slate-50/70 border-b border-slate-200/70 text-xs font-medium text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">Product</th>
               <th className="px-4 py-3 font-medium">Category</th>
@@ -95,14 +95,14 @@ export default function AdminProductsPanel({
               <th className="px-4 py-3 font-medium text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-slate-100">
             {products.map((product) => {
               const stockBadge = getAdminStockBadge(product.stock_quantity);
               const categoryLabel = categoryNameById.get(product.category_id) ?? "General";
               return (
                 <tr
                   key={product.product_id}
-                  className="transition-colors duration-150 hover:bg-emerald-50/40"
+                  className="transition-colors duration-150 hover:bg-orange-50/35"
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -110,22 +110,22 @@ export default function AdminProductsPanel({
                         src={resolveImageUrl(product.image_url)}
                         alt={product.name}
                         onError={handleThumbError}
-                        className="w-10 h-10 rounded-lg object-cover bg-stone-100 border border-stone-200 shrink-0"
+                        className="w-10 h-10 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="font-medium text-stone-900 truncate max-w-xs">
+                        <p className="font-medium text-slate-900 truncate max-w-xs">
                           {product.name}
                         </p>
-                        <p className="text-xs text-stone-500">{product.sku}</p>
+                        <p className="text-xs text-slate-500">{product.sku}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-xs font-medium text-stone-700">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
                       {categoryLabel}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-stone-900 tabular-nums">
+                  <td className="px-4 py-3 font-semibold text-slate-900 tabular-nums">
                     {formatRupees(product.unit_price)}
                   </td>
                   <td className="px-4 py-3">
@@ -140,7 +140,7 @@ export default function AdminProductsPanel({
                       <button
                         type="button"
                         onClick={() => onEditProduct(product)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
                       >
                         <EditIcon className="w-3.5 h-3.5" />
                         <span>Edit</span>

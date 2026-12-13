@@ -25,7 +25,7 @@ const STATUS_BADGE_MAP = {
   pending: "bg-amber-50 text-amber-800 border-amber-200",
   confirmed: "bg-blue-50 text-blue-800 border-blue-200",
   out_for_delivery: "bg-sky-50 text-sky-800 border-sky-200",
-  delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  delivered: "bg-teal-50 text-teal-800 border-teal-200",
   cancelled: "bg-red-50 text-red-700 border-red-200",
 };
 
@@ -66,12 +66,12 @@ function OrderStatusTracker({ status }) {
           <div key={step.key} className="space-y-1.5">
             <div
               className={`h-1.5 rounded-full transition-colors ${
-                completed ? "bg-emerald-700" : "bg-stone-200"
+                completed ? "bg-orange-500" : "bg-slate-200"
               }`}
             />
             <p
               className={`text-[11px] font-medium truncate ${
-                completed ? "text-emerald-900 font-semibold" : "text-stone-400"
+                completed ? "text-slate-900 font-semibold" : "text-slate-400"
               }`}
             >
               {step.label}
@@ -89,11 +89,11 @@ function OrderListSkeleton() {
       {Array.from({ length: 2 }).map((_, index) => (
         <div
           key={index}
-          className="h-44 rounded-3xl bg-white border border-stone-200 animate-pulse p-6 space-y-4"
+          className="h-44 rounded-3xl bg-white border border-slate-200 animate-pulse p-6 space-y-4"
         >
-          <div className="h-5 w-40 rounded bg-stone-200/80" />
-          <div className="h-2 w-full rounded bg-stone-200/70" />
-          <div className="h-12 w-full rounded bg-stone-100" />
+          <div className="h-5 w-40 rounded bg-slate-200/80" />
+          <div className="h-2 w-full rounded bg-slate-200/70" />
+          <div className="h-12 w-full rounded bg-slate-100" />
         </div>
       ))}
     </div>
@@ -133,24 +133,24 @@ export default function MyOrdersPage() {
 
   return (
     <section className="max-w-4xl mx-auto space-y-6 animate-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">My Orders</h1>
-          <p className="text-xs sm:text-sm text-stone-500">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Orders</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             Track real-time order confirmation and delivery progress.
           </p>
         </div>
         <Link
           to="/"
-          className="px-4 py-2 rounded-xl border border-white/85 ring-1 ring-emerald-950/5 bg-white/75 backdrop-blur-sm text-xs font-semibold text-stone-700 hover:bg-white"
+          className="px-4 py-2 rounded-xl border border-white/85 ring-1 ring-slate-900/5 bg-white/75 backdrop-blur-sm text-xs font-semibold text-slate-700 hover:bg-white"
         >
           Continue Shopping
         </Link>
       </div>
 
       {placedOrderId && (
-        <div className="p-4 rounded-2xl bg-emerald-950 text-amber-50 border border-emerald-900 text-sm flex items-center gap-3 shadow-sm">
-          <CheckCircleIcon className="w-5 h-5 text-amber-300 shrink-0" />
+        <div className="p-4 rounded-2xl bg-slate-900 text-slate-50 border border-slate-800 text-sm flex items-center gap-3 shadow-sm">
+          <CheckCircleIcon className="w-5 h-5 text-orange-300 shrink-0" />
           <span>
             Order <strong>#{placedOrderId}</strong> placed successfully! We will notify you as it is confirmed.
           </span>
@@ -166,19 +166,19 @@ export default function MyOrdersPage() {
       {loading ? (
         <OrderListSkeleton />
       ) : orders.length === 0 ? (
-        <div className="p-10 rounded-3xl bg-white/80 backdrop-blur-xl border border-white/85 ring-1 ring-emerald-950/5 shadow-xl shadow-emerald-950/5 text-center space-y-4">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 flex items-center justify-center">
+        <div className="p-10 rounded-3xl bg-white/80 backdrop-blur-xl border border-white/85 ring-1 ring-slate-900/5 shadow-xl shadow-slate-900/5 text-center space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-orange-50 border border-orange-100 text-orange-700 flex items-center justify-center">
             <ShoppingBagIcon className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <p className="font-bold text-stone-900">No orders yet</p>
-            <p className="text-sm text-stone-500">
+            <p className="font-bold text-slate-900">No orders yet</p>
+            <p className="text-sm text-slate-500">
               When you place an order, you can track every step right here.
             </p>
           </div>
           <Link
             to="/"
-            className="inline-block px-5 py-2.5 rounded-xl bg-emerald-950 text-amber-50 text-xs font-semibold hover:bg-emerald-900"
+            className="inline-block px-5 py-2.5 rounded-xl bg-slate-900 text-slate-50 text-xs font-semibold hover:bg-slate-800"
           >
             Start Shopping
           </Link>
@@ -189,17 +189,17 @@ export default function MyOrdersPage() {
             const grandTotal = Number(order.items_total) + Number(order.delivery_fee);
             const badgeStyle =
               STATUS_BADGE_MAP[order.status] ??
-              "bg-stone-100 text-stone-700 border-stone-200";
+              "bg-slate-100 text-slate-700 border-slate-200";
 
             return (
               <article
                 key={order.order_id}
-                className="rounded-3xl bg-white/80 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 shadow-md shadow-emerald-950/5 overflow-hidden"
+                className="rounded-3xl bg-white/80 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 shadow-md shadow-slate-900/5 overflow-hidden"
               >
-                <div className="px-6 py-4 bg-white/55 border-b border-stone-200/70 flex flex-wrap items-center justify-between gap-3">
+                <div className="px-6 py-4 bg-white/55 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <span className="font-bold text-stone-900 tabular-nums">
+                      <span className="font-bold text-slate-900 tabular-nums">
                         Order #{order.order_id}
                       </span>
                       <span
@@ -208,14 +208,14 @@ export default function MyOrdersPage() {
                         {formatStatusLabel(order.status)}
                       </span>
                     </div>
-                    <p className="text-xs text-stone-500 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Placed {formatOrderDate(order.ordered_at)}
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <span className="block text-[11px] text-stone-500">Total Paid</span>
-                    <span className="text-base font-bold text-emerald-950 tabular-nums">
+                    <span className="block text-[11px] text-slate-500">Total Paid</span>
+                    <span className="text-base font-bold text-slate-900 tabular-nums">
                       {formatRupees(grandTotal)}
                     </span>
                   </div>
@@ -224,7 +224,7 @@ export default function MyOrdersPage() {
                 <div className="p-6 space-y-5">
                   <OrderStatusTracker status={order.status} />
 
-                  <ul className="divide-y divide-stone-100 border-t border-stone-100 pt-2">
+                  <ul className="divide-y divide-slate-100 border-t border-slate-100 pt-2">
                     {order.items.map((item) => (
                       <li
                         key={item.product_id}
@@ -233,24 +233,24 @@ export default function MyOrdersPage() {
                         <div className="min-w-0">
                           <Link
                             to={`/products/${item.product_id}`}
-                            className="font-medium text-stone-900 hover:text-emerald-800 hover:underline truncate"
+                            className="font-medium text-slate-900 hover:text-orange-700 hover:underline truncate"
                           >
                             {item.product_name}
                           </Link>
-                          <span className="ml-2 text-xs text-stone-500 tabular-nums">
+                          <span className="ml-2 text-xs text-slate-500 tabular-nums">
                             &times; {item.quantity}
                           </span>
                         </div>
-                        <span className="font-semibold text-stone-800 tabular-nums shrink-0">
+                        <span className="font-semibold text-slate-800 tabular-nums shrink-0">
                           {formatRupees(item.line_total)}
                         </span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <span>Delivery fee</span>
-                    <span className="font-medium text-stone-800 tabular-nums">
+                    <span className="font-medium text-slate-800 tabular-nums">
                       {Number(order.delivery_fee) === 0
                         ? "Free"
                         : formatRupees(order.delivery_fee)}

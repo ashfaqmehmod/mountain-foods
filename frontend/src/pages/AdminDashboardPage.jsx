@@ -17,6 +17,7 @@ import AdminOverviewPanel from "../components/AdminOverviewPanel";
 import AdminProductModal from "../components/AdminProductModal";
 import AdminProductsPanel from "../components/AdminProductsPanel";
 import AdminSidebar from "../components/AdminSidebar";
+import ModerationPanel from "../components/ModerationPanel";
 import { CheckCircleIcon, MenuIcon, XIcon } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -31,16 +32,17 @@ import {
 } from "../services/api";
 
 const SECTION_TITLES = {
-  overview: "Store Overview",
-  products: "Products & Inventory",
-  orders: "Order Fulfillment",
+  moderation: "Swap Point Moderation & Logs",
+  overview: "Legacy Store Overview",
+  products: "Legacy Products & Inventory",
+  orders: "Legacy Order Fulfillment",
 };
 
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [activeSection, setActiveSection] = useState("overview");
+  const [activeSection, setActiveSection] = useState("moderation");
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -61,7 +63,7 @@ export default function AdminDashboardPage() {
     Promise.all([
       fetchCategories(),
       fetchProducts({ limit: 100 }),
-      adminFetchOrders({ limit: 100 }),
+      adminFetchOrders({ limit: 100 }).catch(() => []),
     ])
       .then(([cats, prods, ords]) => {
         if (!isMounted) return;
@@ -193,7 +195,7 @@ export default function AdminDashboardPage() {
   const pendingOrderCount = orders.filter((order) => order.status === "pending").length;
 
   return (
-    <div className="min-h-screen text-stone-900 flex flex-col lg:flex-row">
+    <div className="min-h-screen text-slate-900 flex flex-col lg:flex-row">
       <AdminSidebar
         activeSection={activeSection}
         onSelectSection={handleSelectSection}
@@ -205,8 +207,8 @@ export default function AdminDashboardPage() {
 
       <div className="flex-1 flex flex-col min-w-0 scroll-smooth">
         <header
-          className={`sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-stone-200/70 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shrink-0 transition-shadow duration-200 ${
-            isScrolled ? "shadow-sm shadow-stone-900/5" : ""
+          className={`sticky top-0 z-30 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shrink-0 transition-shadow duration-200 ${
+            isScrolled ? "shadow-sm shadow-slate-900/5" : ""
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -214,18 +216,18 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={() => setIsMobileSidebarOpen(true)}
               aria-label="Open admin menu"
-              className="lg:hidden p-2 rounded-xl border border-stone-200/80 bg-white/70 text-stone-700 hover:bg-stone-100 active:scale-95 transition-transform cursor-pointer"
+              className="lg:hidden p-2 rounded-xl border border-slate-200/80 bg-white/70 text-slate-700 hover:bg-slate-100 active:scale-95 transition-transform cursor-pointer"
             >
               <MenuIcon className="w-4 h-4" />
             </button>
-            <h1 className="text-lg font-semibold text-stone-900 truncate">
+            <h1 className="text-lg font-semibold text-slate-900 truncate">
               {SECTION_TITLES[activeSection]}
             </h1>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100/80 border border-stone-200/70 text-[11px] font-medium text-stone-600">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
+            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/80 border border-slate-200/70 text-[11px] font-medium text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-teal-600" aria-hidden="true" />
               <span>Live</span>
             </div>
 
@@ -257,7 +259,7 @@ export default function AdminDashboardPage() {
           )}
 
           {isLoading ? (
-            <div className="p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 text-center text-sm text-stone-500">
+            <div className="p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 text-center text-sm text-slate-500">
               Loading store overview, inventory, and orders...
             </div>
           ) : (
@@ -265,8 +267,12 @@ export default function AdminDashboardPage() {
               <AdminKpiRow orders={orders} products={products} />
 
               {/* WHY key={activeSection}: Triggers a clean fade-up transition
-                  each time the admin switches between Overview, Products, and Orders. */}
+                  each time the admin switches sections. */}
               <div key={activeSection} className="animate-fade-up transition-all duration-200">
+                {activeSection === "moderation" && (
+                  <ModerationPanel onNotify={setFeedback} />
+                )}
+
                 {activeSection === "overview" && (
                   <AdminOverviewPanel
                     orders={orders}
@@ -307,15 +313,15 @@ export default function AdminDashboardPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-emerald-950 text-amber-50 shadow-xl border border-emerald-800 px-4 py-3 flex items-center gap-3 animate-toast-in"
+          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-slate-900 text-slate-50 shadow-xl border border-slate-700 px-4 py-3 flex items-center gap-3 animate-toast-in"
         >
-          <CheckCircleIcon className="w-4 h-4 text-amber-300 shrink-0" />
+          <CheckCircleIcon className="w-4 h-4 text-orange-300 shrink-0" />
           <span className="text-xs font-medium flex-1">{feedback.text}</span>
           <button
             type="button"
             onClick={() => setFeedback({ type: "", text: "" })}
             aria-label="Dismiss toast"
-            className="p-0.5 rounded text-emerald-200/80 hover:text-white cursor-pointer"
+            className="p-0.5 rounded text-slate-300/80 hover:text-white cursor-pointer"
           >
             <XIcon className="w-3.5 h-3.5" />
           </button>

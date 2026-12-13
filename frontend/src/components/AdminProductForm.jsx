@@ -18,7 +18,7 @@ const INITIAL_FORM = {
 };
 
 const FIELD_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl bg-white/85 border border-stone-200/90 text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 transition-colors";
+  "w-full px-3.5 py-2.5 rounded-xl bg-white/85 border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-colors";
 
 function handlePreviewError(event) {
   event.currentTarget.onerror = null;
@@ -83,7 +83,7 @@ export default function AdminProductForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className={editingProduct ? "sm:col-span-2" : ""}>
-          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Product Name
           </label>
           <input
@@ -99,7 +99,7 @@ export default function AdminProductForm({
 
         {!editingProduct && (
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               SKU (optional)
             </label>
             <input
@@ -114,7 +114,7 @@ export default function AdminProductForm({
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Category
           </label>
           <select
@@ -133,7 +133,7 @@ export default function AdminProductForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Price (Rs.)
           </label>
           <input
@@ -150,7 +150,7 @@ export default function AdminProductForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Stock Quantity
           </label>
           <input
@@ -166,7 +166,7 @@ export default function AdminProductForm({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Image Path (optional)
           </label>
           <div className="flex items-center gap-3">
@@ -176,7 +176,7 @@ export default function AdminProductForm({
               src={resolveImageUrl(form.image_url)}
               alt="Preview"
               onError={handlePreviewError}
-              className="w-11 h-11 rounded-xl object-cover bg-stone-100 border border-stone-200/90 shrink-0"
+              className="w-11 h-11 rounded-xl object-cover bg-slate-100 border border-slate-200/90 shrink-0"
             />
             <input
               name="image_url"
@@ -189,18 +189,18 @@ export default function AdminProductForm({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-stone-200/70 flex items-center justify-end gap-2.5">
+      <div className="pt-3 border-t border-slate-200/70 flex items-center justify-end gap-2.5">
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-xl border border-stone-200/90 bg-white/80 text-sm font-medium text-stone-700 hover:bg-stone-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
+          className="px-4 py-2 rounded-xl border border-slate-200/90 bg-white/80 text-sm font-medium text-slate-700 hover:bg-slate-100 active:scale-95 transition-[background-color,transform] duration-150 cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-4 py-2 rounded-xl bg-emerald-950 text-amber-50 text-sm font-semibold hover:bg-emerald-900 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer shadow-xs"
+          className="px-4 py-2 rounded-xl bg-slate-900 text-slate-50 text-sm font-semibold hover:bg-slate-800 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer shadow-xs"
         >
           {getSubmitLabel(isSubmitting, editingProduct)}
         </button>

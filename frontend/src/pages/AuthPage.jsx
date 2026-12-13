@@ -2,7 +2,7 @@
 // AUTH PAGE (frontend/src/pages/AuthPage.jsx)
 // ============================================================================
 // Flow:
-//   1. Render centered Zaiqa Mart auth card with saved `guest_cart` notice
+//   1. Render centered Mountain Foods auth card with saved `guest_cart` notice
 //   2. Switch between Login / Sign Up (or lock to Admin Sign In on `/admin`)
 //   3. Submit credentials to `/auth/login` or `/auth/signup` and redirect back
 // ============================================================================
@@ -13,7 +13,7 @@ import { LockIcon, ShieldIcon, ShoppingBagIcon, UserIcon } from "../components/I
 import { useAuth } from "../context/AuthContext";
 
 const INPUT_CLASS =
-  "w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-200/90 bg-white/80 backdrop-blur-xs text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-700 transition-colors";
+  "w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-white/80 backdrop-blur-xs text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-colors";
 
 function resolveSafeRedirect(rawRedirect) {
   // WHY prefix check: Blocks open-redirect URLs like `https://...` or `//...`.
@@ -64,25 +64,25 @@ function SpinnerIcon() {
 function getHeaderCopy(isAdminRedirect, activeMode) {
   if (isAdminRedirect) {
     return {
-      title: "Admin Sign In",
-      subtitle: "Use administrator credentials to manage catalog and orders.",
+      title: "Moderation & Admin Sign In",
+      subtitle: "Use administrator or moderator credentials to review listings and logs.",
     };
   }
   if (activeMode === "signup") {
     return {
-      title: "Create your account",
-      subtitle: "Save your cart, track deliveries, and check out in seconds.",
+      title: "Join Swap Point",
+      subtitle: "Create your account to launch a personal shop and trade items with AI matching.",
     };
   }
   return {
-    title: "Welcome back",
-    subtitle: "Sign in to access your saved cart and track your orders.",
+    title: "Welcome back to Swap Point",
+    subtitle: "Sign in to manage your Swap Point shop, AI listings, and exchanges.",
   };
 }
 
 function AuthModeToggle({ activeMode, onChangeMode }) {
   return (
-    <div className="relative grid grid-cols-2 rounded-xl bg-stone-900/5 backdrop-blur-xs border border-stone-200/60 p-1">
+    <div className="relative grid grid-cols-2 rounded-xl bg-slate-900/5 backdrop-blur-xs border border-slate-200/60 p-1">
       <span
         aria-hidden="true"
         className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white/95 shadow-2xs transition-transform duration-200 ease-out ${
@@ -93,7 +93,7 @@ function AuthModeToggle({ activeMode, onChangeMode }) {
         type="button"
         onClick={() => onChangeMode("login")}
         className={`relative z-10 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-          activeMode === "login" ? "text-stone-900" : "text-stone-600 hover:text-stone-900"
+          activeMode === "login" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
         }`}
       >
         Login
@@ -102,7 +102,7 @@ function AuthModeToggle({ activeMode, onChangeMode }) {
         type="button"
         onClick={() => onChangeMode("signup")}
         className={`relative z-10 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-          activeMode === "signup" ? "text-stone-900" : "text-stone-600 hover:text-stone-900"
+          activeMode === "signup" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
         }`}
       >
         Sign Up
@@ -160,40 +160,40 @@ export default function AuthPage({ defaultMode = "login" }) {
 
   return (
     <div className="relative min-h-[calc(100vh-9rem)] flex items-center justify-center px-4 py-10 overflow-hidden">
-      {/* WHY ambient orbs: Gives the translucent frosted auth card warm emerald
-          and saffron color behind it so backdrop-blur-xl is clearly visible. */}
+      {/* WHY ambient orbs: Gives the translucent frosted auth card alpine slate
+          and warm terracotta color behind it so backdrop-blur-xl is clearly visible. */}
       <div
         aria-hidden="true"
-        className="absolute top-10 left-1/4 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"
+        className="absolute top-10 left-1/4 w-72 h-72 rounded-full bg-slate-500/15 blur-3xl pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="absolute bottom-8 right-1/4 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"
+        className="absolute bottom-8 right-1/4 w-72 h-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none"
       />
 
-      <section className="relative z-10 w-full max-w-md rounded-3xl bg-white/75 backdrop-blur-xl border border-white/85 ring-1 ring-emerald-950/5 shadow-2xl shadow-emerald-950/10 p-7 sm:p-8 space-y-5 animate-fade-up overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white before:to-transparent">
+      <section className="relative z-10 w-full max-w-md rounded-3xl bg-white/75 backdrop-blur-xl border border-white/85 ring-1 ring-slate-900/5 shadow-2xl shadow-slate-900/10 p-7 sm:p-8 space-y-5 animate-fade-up overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white before:to-transparent">
         <div className="space-y-3.5 text-center">
           <div className="inline-flex items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-stone-200/80 shadow-2xs">
-              <span className="w-7 h-7 rounded-lg bg-emerald-950 text-amber-50 flex items-center justify-center font-semibold text-xs tracking-tight">
-                ZM
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-slate-200/80 shadow-2xs">
+              <span className="w-7 h-7 rounded-lg bg-slate-900 text-orange-300 flex items-center justify-center font-bold text-xs tracking-tight">
+                SP
               </span>
-              <span className="text-xs font-semibold tracking-tight text-stone-800">
-                Zaiqa Mart
+              <span className="text-xs font-semibold tracking-tight text-slate-800">
+                Swap Point
               </span>
             </span>
             {isAdminRedirect && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-semibold text-orange-900">
                 <ShieldIcon className="w-3.5 h-3.5" />
                 <span>Admin Access</span>
               </span>
             )}
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               {headerCopy.title}
             </h1>
-            <p className="text-sm text-stone-500 max-w-[30ch] mx-auto text-balance leading-relaxed">
+            <p className="text-sm text-slate-500 max-w-[30ch] mx-auto text-balance leading-relaxed">
               {headerCopy.subtitle}
             </p>
           </div>
@@ -204,8 +204,8 @@ export default function AuthPage({ defaultMode = "login" }) {
         )}
 
         {showSavedCartBanner && (
-          <div className="px-3.5 py-2 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-medium text-emerald-900 flex items-center justify-center gap-2">
-            <ShoppingBagIcon className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
+          <div className="px-3.5 py-2 rounded-full bg-orange-50 border border-orange-200/80 text-xs font-medium text-orange-900 flex items-center justify-center gap-2">
+            <ShoppingBagIcon className="w-3.5 h-3.5 text-orange-700 shrink-0" />
             <span>Your cart items are saved and ready for checkout.</span>
           </div>
         )}
@@ -222,11 +222,11 @@ export default function AuthPage({ defaultMode = "login" }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {activeMode === "signup" && (
             <div className="space-y-1.5">
-              <label htmlFor="auth-name" className="block text-xs font-semibold text-stone-700">
+              <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-700">
                 Full Name
               </label>
               <div className="relative flex items-center">
-                <UserIcon className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
                 <input
                   id="auth-name"
                   type="text"
@@ -242,11 +242,11 @@ export default function AuthPage({ defaultMode = "login" }) {
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-email" className="block text-xs font-semibold text-stone-700">
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700">
               Email Address
             </label>
             <div className="relative flex items-center">
-              <MailIcon className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+              <MailIcon className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
               <input
                 id="auth-email"
                 type="email"
@@ -260,11 +260,11 @@ export default function AuthPage({ defaultMode = "login" }) {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="auth-password" className="block text-xs font-semibold text-stone-700">
+            <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700">
               Password
             </label>
             <div className="relative flex items-center">
-              <LockIcon className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+              <LockIcon className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
               <input
                 id="auth-password"
                 type={showPassword ? "text" : "password"}
@@ -279,7 +279,7 @@ export default function AuthPage({ defaultMode = "login" }) {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 p-1 rounded-lg text-stone-400 hover:text-stone-700 cursor-pointer"
+                className="absolute right-2.5 p-1 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 <EyeToggleIcon visible={showPassword} className="w-4 h-4" />
               </button>
@@ -289,7 +289,7 @@ export default function AuthPage({ defaultMode = "login" }) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-xl bg-emerald-950 text-amber-50 text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-emerald-900 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shadow-sm"
+            className="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-slate-50 text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-slate-800 active:scale-95 transition-[background-color,transform] duration-150 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer shadow-sm"
           >
             {submitting && <SpinnerIcon />}
             <span>

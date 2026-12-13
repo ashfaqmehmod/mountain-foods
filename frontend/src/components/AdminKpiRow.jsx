@@ -2,7 +2,7 @@
 // ADMIN KPI SUMMARY ROW (frontend/src/components/AdminKpiRow.jsx)
 // ============================================================================
 // Displays 4 live metrics from `/admin/orders` and `/products`, highlighting
-// Total Revenue in Zaiqa Mart's deep forest-emerald palette with hover lift.
+// Total Revenue in Mountain Foods' Alpine Slate palette with hover lift.
 // ============================================================================
 
 import { formatRupees } from "../services/api";
@@ -27,8 +27,8 @@ export default function AdminKpiRow({ orders, products }) {
       hint: "Excludes cancelled orders",
       featured: true,
       Icon: WalletIcon,
-      iconBadge: "bg-amber-400/15 text-amber-300 border-amber-400/30",
-      tone: "text-amber-50",
+      iconBadge: "bg-orange-500/15 text-orange-300 border-orange-400/30",
+      tone: "text-slate-50",
     },
     {
       label: "Total Orders",
@@ -36,8 +36,8 @@ export default function AdminKpiRow({ orders, products }) {
       hint: "Across all statuses",
       featured: false,
       Icon: ClipboardListIcon,
-      iconBadge: "bg-stone-100 text-stone-700 border-stone-200/80",
-      tone: "text-stone-900",
+      iconBadge: "bg-slate-100 text-slate-700 border-slate-200/80",
+      tone: "text-slate-900",
     },
     {
       label: "Pending Orders",
@@ -48,8 +48,8 @@ export default function AdminKpiRow({ orders, products }) {
       iconBadge:
         pendingOrders > 0
           ? "bg-amber-50 text-amber-800 border-amber-200/80"
-          : "bg-emerald-50 text-emerald-800 border-emerald-200/80",
-      tone: pendingOrders > 0 ? "text-amber-800" : "text-emerald-800",
+          : "bg-teal-50 text-teal-800 border-teal-200/80",
+      tone: pendingOrders > 0 ? "text-amber-800" : "text-teal-800",
     },
     {
       label: "Active Products",
@@ -57,8 +57,8 @@ export default function AdminKpiRow({ orders, products }) {
       hint: `${lowStockCount} low stock`,
       featured: false,
       Icon: PackageIcon,
-      iconBadge: "bg-stone-100 text-stone-700 border-stone-200/80",
-      tone: "text-stone-900",
+      iconBadge: "bg-slate-100 text-slate-700 border-slate-200/80",
+      tone: "text-slate-900",
     },
   ];
 
@@ -67,22 +67,22 @@ export default function AdminKpiRow({ orders, products }) {
       {cards.map(({ label, value, hint, featured, tone, Icon, iconBadge }) => (
         <div
           key={label}
-          className={`relative overflow-hidden p-5 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-950/5 flex items-start justify-between gap-3 ${
+          className={`relative overflow-hidden p-5 rounded-2xl border transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/5 flex items-start justify-between gap-3 ${
             featured
-              ? "bg-emerald-950 border-emerald-900 text-amber-50 shadow-md shadow-emerald-950/15"
-              : "bg-white/75 backdrop-blur-md border-white/85 ring-1 ring-emerald-950/5 shadow-sm shadow-emerald-950/5 hover:bg-white"
+              ? "bg-slate-900 border-slate-800 text-slate-50 shadow-md shadow-slate-900/15"
+              : "bg-white/75 backdrop-blur-md border-white/85 ring-1 ring-slate-900/5 shadow-sm shadow-slate-900/5 hover:bg-white"
           }`}
         >
           {featured && (
             <div
               aria-hidden="true"
-              className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"
+              className="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-orange-500/20 blur-2xl pointer-events-none"
             />
           )}
           <div className="relative space-y-1.5 min-w-0">
             <p
               className={`text-xs font-medium ${
-                featured ? "text-emerald-200/80" : "text-stone-500"
+                featured ? "text-slate-300" : "text-slate-500"
               }`}
             >
               {label}
@@ -90,7 +90,7 @@ export default function AdminKpiRow({ orders, products }) {
             <p className={`text-2xl font-bold tracking-tight tabular-nums ${tone}`}>
               {value}
             </p>
-            <p className={`text-xs ${featured ? "text-emerald-200/75" : "text-stone-500"}`}>
+            <p className={`text-xs ${featured ? "text-slate-300/85" : "text-slate-500"}`}>
               {hint}
             </p>
           </div>

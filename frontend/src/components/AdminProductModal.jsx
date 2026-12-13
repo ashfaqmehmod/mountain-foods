@@ -42,18 +42,18 @@ export default function AdminProductModal({
       aria-label={editingProduct ? "Edit product" : "Add new product"}
     >
       <div
-        className="fixed inset-0 bg-emerald-950/35 backdrop-blur-sm"
+        className="fixed inset-0 bg-slate-950/35 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-xl rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 ring-1 ring-emerald-950/10 shadow-2xl overflow-hidden animate-modal-in">
-        <div className="px-6 py-4 bg-white/60 border-b border-stone-200/70 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-xl rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 ring-1 ring-slate-900/10 shadow-2xl overflow-hidden animate-modal-in">
+        <div className="px-6 py-4 bg-white/60 border-b border-slate-200/70 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-emerald-950 text-amber-300 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-slate-900 text-orange-300 flex items-center justify-center shrink-0">
               <PackageIcon className="w-4 h-4" />
             </span>
-            <h2 className="text-base font-semibold text-stone-900">
+            <h2 className="text-base font-semibold text-slate-900">
               {editingProduct ? `Edit Product #${editingProduct.product_id}` : "Add New Product"}
             </h2>
           </div>
@@ -61,7 +61,7 @@ export default function AdminProductModal({
             type="button"
             onClick={onClose}
             aria-label="Close product modal"
-            className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <XIcon className="w-4 h-4" />
           </button>

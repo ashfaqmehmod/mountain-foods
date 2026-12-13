@@ -19,7 +19,7 @@ const STATUS_BADGE_MAP = {
   pending: "bg-amber-50 text-amber-800 border-amber-200",
   confirmed: "bg-blue-50 text-blue-800 border-blue-200",
   out_for_delivery: "bg-sky-50 text-sky-800 border-sky-200",
-  delivered: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  delivered: "bg-teal-50 text-teal-800 border-teal-200",
   cancelled: "bg-red-50 text-red-700 border-red-200",
 };
 
@@ -28,7 +28,7 @@ export function formatStatusLabel(status) {
 }
 
 export function getStatusBadgeClass(status) {
-  return STATUS_BADGE_MAP[status] ?? "bg-stone-100 text-stone-700 border-stone-200";
+  return STATUS_BADGE_MAP[status] ?? "bg-slate-100 text-slate-700 border-slate-200";
 }
 
 function formatAccountRef(order) {
@@ -55,16 +55,16 @@ function formatOrderDate(isoString) {
 export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChange }) {
   if (orders.length === 0) {
     return (
-      <div className="p-8 rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 text-center text-sm text-stone-500">
+      <div className="p-8 rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 text-center text-sm text-slate-500">
         No orders found.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-emerald-950/5 shadow-md shadow-emerald-950/5">
+    <div className="overflow-x-auto rounded-2xl bg-white/75 backdrop-blur-md border border-white/85 ring-1 ring-slate-900/5 shadow-md shadow-slate-900/5">
       <table className="w-full text-left text-sm">
-        <thead className="bg-stone-50/70 border-b border-stone-200/70 text-xs font-medium text-stone-500">
+        <thead className="bg-slate-50/70 border-b border-slate-200/70 text-xs font-medium text-slate-500">
           <tr>
             <th className="px-4 py-3 font-medium">Order ID</th>
             <th className="px-4 py-3 font-medium">Customer</th>
@@ -75,7 +75,7 @@ export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChan
             <th className="px-4 py-3 font-medium text-right">Update</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-100">
+        <tbody className="divide-y divide-slate-100">
           {orders.map((order) => {
             const grandTotal = Number(order.items_total) + Number(order.delivery_fee);
             const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -86,27 +86,27 @@ export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChan
             return (
               <tr
                 key={order.order_id}
-                className="transition-colors duration-150 hover:bg-emerald-50/40"
+                className="transition-colors duration-150 hover:bg-orange-50/35"
               >
-                <td className="px-4 py-3 font-semibold text-stone-900 tabular-nums">
+                <td className="px-4 py-3 font-semibold text-slate-900 tabular-nums">
                   #{order.order_id}
                 </td>
                 <td className="px-4 py-3">
-                  <p className="font-medium text-stone-900">{order.customer_name}</p>
-                  <p className="text-xs text-stone-500">{accountRef}</p>
+                  <p className="font-medium text-slate-900">{order.customer_name}</p>
+                  <p className="text-xs text-slate-500">{accountRef}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <p className="font-medium text-stone-800 tabular-nums">
+                  <p className="font-medium text-slate-800 tabular-nums">
                     {totalUnits} {totalUnits === 1 ? "item" : "items"}
                   </p>
-                  <p className="text-xs text-stone-500 truncate max-w-xs">
+                  <p className="text-xs text-slate-500 truncate max-w-xs">
                     {order.items.map((item) => `${item.product_name} ×${item.quantity}`).join(", ")}
                   </p>
                 </td>
-                <td className="px-4 py-3 font-semibold text-stone-900 tabular-nums">
+                <td className="px-4 py-3 font-semibold text-slate-900 tabular-nums">
                   {formatRupees(grandTotal)}
                 </td>
-                <td className="px-4 py-3 text-xs text-stone-600 whitespace-nowrap">
+                <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
                   {formatOrderDate(order.ordered_at)}
                 </td>
                 <td className="px-4 py-3">
@@ -122,7 +122,7 @@ export default function AdminOrdersTable({ orders, updatingOrderId, onStatusChan
                     value={order.status}
                     disabled={isTerminalStatus || updatingOrderId === order.order_id}
                     onChange={(event) => onStatusChange(order.order_id, event.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl border border-stone-300 text-xs font-medium bg-white hover:border-emerald-700 focus:border-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-medium bg-white hover:border-orange-600 focus:border-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {ORDER_STATUSES.map((statusOption) => (
                       <option key={statusOption} value={statusOption}>

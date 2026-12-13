@@ -1,6 +1,6 @@
-# Zaiqa Mart Frontend (`frontend/`)
+# Mountain Foods Frontend (`frontend/`)
 
-React 19 + Vite 6 + React Router 7 + Tailwind CSS v4 storefront and Admin Console featuring a frosted-glass, deep forest-emerald, and warm saffron design system.
+React 19 + Vite 6 + React Router 7 + Tailwind CSS v4 storefront and Admin Console featuring an Alpine Slate, Warm Terracotta, and frosted-glass design system.
 
 ## Folder Structure
 ```text
@@ -31,7 +31,7 @@ frontend/
     │   ├── CartDrawer.jsx              # Slide-over cart drawer with animated Rs. 2,500 free-delivery bar
     │   ├── CartItemRow.jsx             # Linked cart item row with stepper & remove button
     │   ├── CategoryMegaMenu.jsx        # Two-column hover category menu + Pantry Essentials Bundle CTA
-    │   ├── HeroBanner.jsx              # Deep-emerald hero, 2x2 category mosaic, interactive trust strip
+    │   ├── HeroBanner.jsx              # Alpine Slate hero, 2x2 category mosaic, interactive trust strip
     │   ├── Icons.jsx                   # Uniform 1.5px-stroke inline SVG icon set
     │   ├── Layout.jsx                  # Frosted sticky header, search bar, Admin Preview banner, footer
     │   ├── PaginationBar.jsx           # 12-item catalog pagination controls
