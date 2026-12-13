@@ -1,0 +1,25 @@
+meta {
+  name: Confirm Completion
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/exchanges/{{exchangeId}}/confirm-complete
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "note": "Handoff verified and completed."
+  }
+}
+
+assert {
+  res.status: in [200, 400]
+}

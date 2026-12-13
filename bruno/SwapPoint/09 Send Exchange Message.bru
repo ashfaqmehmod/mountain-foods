@@ -1,0 +1,27 @@
+meta {
+  name: Send Exchange Message
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/exchanges/{{exchangeId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "body": "Can we inspect both items on Saturday afternoon?"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.message_id: isDefined
+  res.body.body: isDefined
+}

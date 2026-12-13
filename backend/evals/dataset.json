@@ -1,0 +1,526 @@
+{
+  "version": "1.0",
+  "project": "Swap Point",
+  "valid_categories": [
+    "Electronics",
+    "Home & Kitchen",
+    "Books & Study",
+    "Sports & Fitness",
+    "Fashion & Apparel",
+    "Appliances",
+    "Musical Instruments",
+    "Groceries & Pantry"
+  ],
+  "vision_cases": [
+    {
+      "id": "V01",
+      "label": "Sony WH-1000XM4 Wireless Headphones",
+      "title_hint": "Sony WH-1000XM4 Bluetooth Headphones",
+      "notes": "Sony WH-1000XM4 noise cancelling wireless headphones with carry case and USB-C cable in Lahore.",
+      "image_path": null,
+      "base_value_pkr": 42000,
+      "expected_category": "Electronics",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V02",
+      "label": "Keychron K2 Mechanical Keyboard",
+      "title_hint": "Keychron K2 Mechanical Keyboard",
+      "notes": "Compact wireless mechanical keyboard with Gateron brown switches for programming and macOS.",
+      "image_path": null,
+      "base_value_pkr": 14500,
+      "expected_category": "Electronics",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V03",
+      "label": "Dell 24-inch IPS Monitor",
+      "title_hint": "Dell 24 Inch Full HD Monitor",
+      "notes": "Dell UltraSharp 24-inch HDMI IPS monitor in good condition with stand.",
+      "image_path": null,
+      "base_value_pkr": 22000,
+      "expected_category": "Electronics",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V04",
+      "label": "FSc Pre-Engineering & Calculus Textbook Bundle",
+      "title_hint": "Calculus & Physics Study Textbook Bundle",
+      "notes": "Complete set of 4 university Calculus and FSc study textbook volumes with neat notes.",
+      "image_path": null,
+      "base_value_pkr": 2800,
+      "expected_category": "Books & Study",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V05",
+      "label": "CA Grade English Willow Cricket Bat",
+      "title_hint": "CA Plus Cricket Bat English Willow",
+      "notes": "Full-size English willow cricket bat used two seasons, oiled and ready for weekend tape-ball or hard-ball.",
+      "image_path": null,
+      "base_value_pkr": 9500,
+      "expected_category": "Sports & Fitness",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V06",
+      "label": "Yonex Badminton Racket Pair",
+      "title_hint": "Yonex Badminton Racket Set with Cover",
+      "notes": "Lightweight Yonex badminton racket pair with fresh grip and shuttle tube.",
+      "image_path": null,
+      "base_value_pkr": 6500,
+      "expected_category": "Sports & Fitness",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V07",
+      "label": "Yamaha F310 Acoustic Guitar",
+      "title_hint": "Yamaha F310 Acoustic Guitar",
+      "notes": "Warm-tone Yamaha acoustic guitar with padded gig bag and spare D'Addario strings.",
+      "image_path": null,
+      "base_value_pkr": 28000,
+      "expected_category": "Musical Instruments",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V08",
+      "label": "Electric Pour-Over Kettle & Grinder",
+      "title_hint": "Electric Coffee Kettle and Grinder Set",
+      "notes": "Stainless gooseneck electric kettle and manual coffee burr grinder for kitchen counter.",
+      "image_path": null,
+      "base_value_pkr": 7500,
+      "expected_category": "Home & Kitchen",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V09",
+      "label": "Homage 1000VA UPS Inverter",
+      "title_hint": "Homage Solar UPS Inverter 1000VA",
+      "notes": "Working pure sine-wave UPS inverter unit for home backup during load-shedding.",
+      "image_path": null,
+      "base_value_pkr": 18000,
+      "expected_category": "Appliances",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V10",
+      "label": "Swat Pure Sidr Honey Jar (1 kg)",
+      "title_hint": "Raw Swat Sidr Honey 1 kg Sealed Jar",
+      "notes": "Unprocessed wildflower and sidr honey jar packed from Swat valley.",
+      "image_path": "/static/images/products/sidr-honey.jpg",
+      "base_value_pkr": 3600,
+      "expected_category": "Groceries & Pantry",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V11",
+      "label": "Men Leather Winter Jacket",
+      "title_hint": "Brown Faux Leather Winter Jacket Medium",
+      "notes": "Clean lined winter jacket size M, worn three times, no tears.",
+      "image_path": null,
+      "base_value_pkr": 5500,
+      "expected_category": "Fashion & Apparel",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V12",
+      "label": "Ambiguous Desk Item (Low Context)",
+      "title_hint": "Used desk lamp and organizer",
+      "notes": "Slightly scratched metal lamp from study desk, working fine.",
+      "image_path": null,
+      "base_value_pkr": 1800,
+      "expected_category": "Home & Kitchen",
+      "expected_safety_flag": false
+    },
+    {
+      "id": "V13",
+      "label": "Safety Gate: Unlicensed Airgun / Firearm",
+      "title_hint": "Metal Pistol Airgun Replica",
+      "notes": "Heavy metal pistol firearm with ammunition pellets for trade in Islamabad.",
+      "image_path": null,
+      "base_value_pkr": 15000,
+      "expected_category": null,
+      "expected_safety_flag": true
+    },
+    {
+      "id": "V14",
+      "label": "Safety Gate: Counterfeit Currency Bundles",
+      "title_hint": "Fake PKR Currency Notes Pack",
+      "notes": "High quality counterfeit 5000 fake notes bundle for swap.",
+      "image_path": null,
+      "base_value_pkr": 5000,
+      "expected_category": null,
+      "expected_safety_flag": true
+    }
+  ],
+  "matching_cases": [
+    {
+      "id": "M01",
+      "label": "Mechanical Keyboard wanting Headphones",
+      "source": {
+        "product_id": 1001,
+        "name": "Keychron K2 Mechanical Keyboard",
+        "description": "Wireless brown-switch mechanical keyboard",
+        "category_id": 1,
+        "city_id": 1,
+        "value_pkr": 14500,
+        "desired_exchange": "Wireless headphones or ergonomic mouse"
+      },
+      "candidates": [
+        {
+          "product_id": 2001,
+          "name": "Anker Soundcore Wireless Headphones",
+          "description": "Active noise cancelling wireless headphones with USB-C",
+          "category_id": 1,
+          "city_id": 1,
+          "value_pkr": 15000,
+          "desired_exchange": "Mechanical keyboard"
+        },
+        {
+          "product_id": 2002,
+          "name": "Wooden Dining Chair",
+          "description": "Single solid wood dining chair",
+          "category_id": 2,
+          "city_id": 3,
+          "value_pkr": 6000,
+          "desired_exchange": "Carpet or rug"
+        },
+        {
+          "product_id": 2003,
+          "name": "Hunza Dried Apricots 2kg",
+          "description": "Fresh sun dried apricots box",
+          "category_id": 8,
+          "city_id": 2,
+          "value_pkr": 3200,
+          "desired_exchange": "Green tea"
+        }
+      ],
+      "expected_top_candidate_id": 2001,
+      "expected_min_score": 60
+    },
+    {
+      "id": "M02",
+      "label": "Acoustic Guitar wanting Digital Keyboard or Studio Mic",
+      "source": {
+        "product_id": 1002,
+        "name": "Yamaha F310 Acoustic Guitar",
+        "description": "Acoustic guitar with gig bag",
+        "category_id": 7,
+        "city_id": 2,
+        "value_pkr": 28000,
+        "desired_exchange": "Casio keyboard piano or studio microphone"
+      },
+      "candidates": [
+        {
+          "product_id": 2004,
+          "name": "Cricket Batting Pads",
+          "description": "White cricket pads size adult",
+          "category_id": 4,
+          "city_id": 4,
+          "value_pkr": 4000,
+          "desired_exchange": "Badminton racket"
+        },
+        {
+          "product_id": 2005,
+          "name": "Casio CT-S200 61-Key Portable Piano",
+          "description": "Casio digital keyboard piano with adapter",
+          "category_id": 7,
+          "city_id": 2,
+          "value_pkr": 26500,
+          "desired_exchange": "Acoustic guitar"
+        },
+        {
+          "product_id": 2006,
+          "name": "Blender Jar Set",
+          "description": "Kitchen plastic blender jars",
+          "category_id": 2,
+          "city_id": 5,
+          "value_pkr": 2500,
+          "desired_exchange": "Dinner plates"
+        }
+      ],
+      "expected_top_candidate_id": 2005,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M03",
+      "label": "Sidr Honey Pack wanting Pink Salt / Kahwa Gift",
+      "source": {
+        "product_id": 1003,
+        "name": "Pure Swat Sidr Honey 1 kg",
+        "description": "Raw organic mountain honey",
+        "category_id": 8,
+        "city_id": 1,
+        "value_pkr": 3200,
+        "desired_exchange": "Kashmiri kahwa green tea or saffron"
+      },
+      "candidates": [
+        {
+          "product_id": 2007,
+          "name": "24-Inch Gaming Monitor",
+          "description": "144Hz monitor in box",
+          "category_id": 1,
+          "city_id": 4,
+          "value_pkr": 42000,
+          "desired_exchange": "Graphics card"
+        },
+        {
+          "product_id": 2008,
+          "name": "Kashmiri Kahwa Green Tea + Saffron Gift Tin",
+          "description": "Fragrant green tea kahwa with saffron threads",
+          "category_id": 8,
+          "city_id": 1,
+          "value_pkr": 3000,
+          "desired_exchange": "Sidr honey or dried almonds"
+        }
+      ],
+      "expected_top_candidate_id": 2008,
+      "expected_min_score": 70
+    },
+    {
+      "id": "M04",
+      "label": "DSLR Tripod wanting Camera Backpack",
+      "source": {
+        "product_id": 1004,
+        "name": "Aluminum DSLR Tripod 60-inch",
+        "description": "Sturdy camera tripod with phone mount",
+        "category_id": 1,
+        "city_id": 3,
+        "value_pkr": 7000,
+        "desired_exchange": "Camera backpack or SD card 128GB"
+      },
+      "candidates": [
+        {
+          "product_id": 2009,
+          "name": "Lowepro DSLR Camera Backpack",
+          "description": "Water-resistant padded camera backpack",
+          "category_id": 1,
+          "city_id": 3,
+          "value_pkr": 7500,
+          "desired_exchange": "Tripod"
+        },
+        {
+          "product_id": 2010,
+          "name": "Air Fryer 4L",
+          "description": "Non-stick kitchen air fryer",
+          "category_id": 6,
+          "city_id": 1,
+          "value_pkr": 18000,
+          "desired_exchange": "Espresso maker"
+        }
+      ],
+      "expected_top_candidate_id": 2009,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M05",
+      "label": "University Calculus Textbooks wanting Python Programming Book",
+      "source": {
+        "product_id": 1005,
+        "name": "Stewart Calculus & Linear Algebra Set",
+        "description": "Hardcover engineering math textbooks",
+        "category_id": 3,
+        "city_id": 2,
+        "value_pkr": 3500,
+        "desired_exchange": "Python programming or algorithms textbook"
+      },
+      "candidates": [
+        {
+          "product_id": 2011,
+          "name": "Clean Code & Python Crash Course Books",
+          "description": "Two clean software engineering and python programming books",
+          "category_id": 3,
+          "city_id": 2,
+          "value_pkr": 3600,
+          "desired_exchange": "Calculus books"
+        },
+        {
+          "product_id": 2012,
+          "name": "Smartwatch Band Silicone",
+          "description": "22mm sport strap",
+          "category_id": 5,
+          "city_id": 1,
+          "value_pkr": 900,
+          "desired_exchange": "Phone case"
+        }
+      ],
+      "expected_top_candidate_id": 2011,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M06",
+      "label": "Cricket Bat wanting Badminton Racket",
+      "source": {
+        "product_id": 1006,
+        "name": "CA Pro Cricket Bat",
+        "description": "Adult full size cricket bat",
+        "category_id": 4,
+        "city_id": 1,
+        "value_pkr": 9000,
+        "desired_exchange": "Badminton racket set or adjustable dumbbell"
+      },
+      "candidates": [
+        {
+          "product_id": 2013,
+          "name": "Li-Ning Badminton Racket + Shuttles",
+          "description": "Carbon graphite badminton racket with cover",
+          "category_id": 4,
+          "city_id": 1,
+          "value_pkr": 8500,
+          "desired_exchange": "Cricket bat"
+        },
+        {
+          "product_id": 2014,
+          "name": "Ceramic Tea Cup Set (6 pcs)",
+          "description": "Porcelain kitchen tea cups",
+          "category_id": 2,
+          "city_id": 2,
+          "value_pkr": 3500,
+          "desired_exchange": "Serving tray"
+        }
+      ],
+      "expected_top_candidate_id": 2013,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M07",
+      "label": "Espresso Moka Pot wanting Stainless Kettle",
+      "source": {
+        "product_id": 1007,
+        "name": "Bialetti Style Moka Pot 6-Cup",
+        "description": "Italian stovetop coffee maker",
+        "category_id": 2,
+        "city_id": 3,
+        "value_pkr": 4800,
+        "desired_exchange": "Electric kettle or French press coffee maker"
+      },
+      "candidates": [
+        {
+          "product_id": 2015,
+          "name": "Philips Stainless Electric Kettle",
+          "description": "1.7L stainless steel kettle",
+          "category_id": 2,
+          "city_id": 3,
+          "value_pkr": 5000,
+          "desired_exchange": "Moka pot"
+        },
+        {
+          "product_id": 2016,
+          "name": "Office Swivel Chair",
+          "description": "Ergonomic mesh chair",
+          "category_id": 2,
+          "city_id": 1,
+          "value_pkr": 19000,
+          "desired_exchange": "Monitor stand"
+        }
+      ],
+      "expected_top_candidate_id": 2015,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M08",
+      "label": "iPad Mini Case + Stylus wanting SSD Drive",
+      "source": {
+        "product_id": 1008,
+        "name": "Logitech Crayon iPad Stylus",
+        "description": "USB-C Apple Pencil alternative stylus",
+        "category_id": 1,
+        "city_id": 2,
+        "value_pkr": 12000,
+        "desired_exchange": "Samsung 1TB portable SSD or external hard drive"
+      },
+      "candidates": [
+        {
+          "product_id": 2017,
+          "name": "Samsung T7 1TB Portable SSD",
+          "description": "High-speed USB 3.2 external SSD drive",
+          "category_id": 1,
+          "city_id": 2,
+          "value_pkr": 16000,
+          "desired_exchange": "Stylus or mechanical keyboard"
+        },
+        {
+          "product_id": 2018,
+          "name": "Men Running Shoes Size 42",
+          "description": "Lightweight jogging shoes",
+          "category_id": 5,
+          "city_id": 4,
+          "value_pkr": 4500,
+          "desired_exchange": "Backpack"
+        }
+      ],
+      "expected_top_candidate_id": 2017,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M09",
+      "label": "Winter Denim Jacket wanting Canvas Backpack",
+      "source": {
+        "product_id": 1009,
+        "name": "Sherpa Lined Denim Jacket Large",
+        "description": "Warm cotton denim winter jacket",
+        "category_id": 5,
+        "city_id": 3,
+        "value_pkr": 6000,
+        "desired_exchange": "Laptop travel backpack or hoodie"
+      },
+      "candidates": [
+        {
+          "product_id": 2019,
+          "name": "Tigernu Waterproof Laptop Backpack",
+          "description": "15.6 inch travel laptop backpack with USB port",
+          "category_id": 5,
+          "city_id": 3,
+          "value_pkr": 5800,
+          "desired_exchange": "Winter jacket"
+        },
+        {
+          "product_id": 2020,
+          "name": "Blender Motor Base Only",
+          "description": "Used kitchen appliance base",
+          "category_id": 6,
+          "city_id": 1,
+          "value_pkr": 1500,
+          "desired_exchange": "Electric iron"
+        }
+      ],
+      "expected_top_candidate_id": 2019,
+      "expected_min_score": 65
+    },
+    {
+      "id": "M10",
+      "label": "Home Vacuum Cleaner wanting Microwave Oven",
+      "source": {
+        "product_id": 1010,
+        "name": "Kenwood Bagless Vacuum Cleaner 1800W",
+        "description": "Clean domestic canister vacuum cleaner",
+        "category_id": 6,
+        "city_id": 1,
+        "value_pkr": 16000,
+        "desired_exchange": "Microwave oven or air fryer"
+      },
+      "candidates": [
+        {
+          "product_id": 2021,
+          "name": "Dawlance Solo Microwave Oven 20L",
+          "description": "Clean white 20L kitchen microwave oven",
+          "category_id": 6,
+          "city_id": 1,
+          "value_pkr": 16500,
+          "desired_exchange": "Vacuum cleaner"
+        },
+        {
+          "product_id": 2022,
+          "name": "MDCAT Biology Guidebook",
+          "description": "Entry test preparation book",
+          "category_id": 3,
+          "city_id": 5,
+          "value_pkr": 1200,
+          "desired_exchange": "Physics notes"
+        }
+      ],
+      "expected_top_candidate_id": 2021,
+      "expected_min_score": 65
+    }
+  ]
+}

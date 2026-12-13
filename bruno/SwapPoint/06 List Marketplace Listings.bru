@@ -1,0 +1,16 @@
+meta {
+  name: List Marketplace Listings
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/listings
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

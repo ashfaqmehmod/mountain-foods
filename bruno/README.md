@@ -1,6 +1,6 @@
-# Zaiqa Mart Bruno Collection (`bruno/`)
+# Swap Point Bruno Collection (`bruno/`)
 
-Bruno API test collection covering health checks, static media assets, authentication, customer storefront flows, and admin role guards against `http://127.0.0.1:8000`.
+Bruno API test collection covering health checks, static media assets, authentication, Swap Point AI listing/exchange workflows, moderation endpoints, and legacy storefront routes against `http://127.0.0.1:8000`.
 
 ## Collection Structure
 ```text

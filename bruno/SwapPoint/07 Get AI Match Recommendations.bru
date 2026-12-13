@@ -1,0 +1,20 @@
+meta {
+  name: Get AI Match Recommendations
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}/matches
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

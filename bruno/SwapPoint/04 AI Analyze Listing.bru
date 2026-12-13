@@ -1,0 +1,27 @@
+meta {
+  name: AI Analyze Listing
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/ai-analyze
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "notes": "Mechanical keyboard with original USB-C cable and box."
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.latest_ai_analysis.analysis_id: isDefined
+  res.body.latest_ai_analysis.human_decision: eq pending
+}

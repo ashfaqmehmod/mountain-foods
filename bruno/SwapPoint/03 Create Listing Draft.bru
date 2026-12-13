@@ -1,0 +1,38 @@
+meta {
+  name: Create Listing Draft
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "name": "Keychron K2 Wireless Mechanical Keyboard",
+    "category_id": 1,
+    "description": "Gateron brown switch keyboard in great condition.",
+    "condition": "like_new",
+    "estimated_value_pkr": "14500.00",
+    "desired_exchange": "Wireless headphones or ergonomic mouse"
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.product_id) {
+    bru.setVar("listingId", res.body.product_id);
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.product_id: isDefined
+  res.body.listing_status: eq draft
+}

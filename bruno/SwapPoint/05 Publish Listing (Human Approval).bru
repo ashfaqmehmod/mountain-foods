@@ -1,0 +1,33 @@
+meta {
+  name: Publish Listing (Human Approval)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/publish
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "name": "Keychron K2 Mechanical Keyboard (Verified)",
+    "category_id": 1,
+    "description": "Reviewed and approved by owner for fair peer exchange.",
+    "condition": "like_new",
+    "estimated_value_pkr": "14500.00",
+    "desired_exchange": "Wireless headphones or ergonomic mouse",
+    "human_decision": "approved"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.listing_status: in [active, flagged]
+  res.body.user_approved_at: isDefined
+}

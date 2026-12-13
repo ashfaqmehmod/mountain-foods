@@ -1,0 +1,26 @@
+meta {
+  name: Confirm Final Terms
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/exchanges/{{exchangeId}}/confirm-terms
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{customerToken}}
+}
+
+body:json {
+  {
+    "note": "Final swap terms confirmed."
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.exchange_id: isDefined
+}
