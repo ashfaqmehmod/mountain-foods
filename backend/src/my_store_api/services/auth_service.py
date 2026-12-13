@@ -62,9 +62,7 @@ def _b64url_decode(segment: str) -> bytes:
 def create_access_token(user: User) -> str:
     """Create a signed HS256 JWT containing user identity and role."""
     settings = get_settings()
-    expires_at = datetime.now(UTC) + timedelta(
-        minutes=settings.jwt_expire_minutes
-    )
+    expires_at = datetime.now(UTC) + timedelta(minutes=settings.jwt_expire_minutes)
     header = _b64url_encode(b'{"alg":"HS256","typ":"JWT"}')
     payload_dict = {
         "sub": str(user.id),
@@ -144,5 +142,10 @@ def authenticate_user(session: Session, payload: LoginRequest) -> AuthResponse:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
+        )
+    if user.is_suspended:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is suspended.",
         )
     return build_auth_response(user)

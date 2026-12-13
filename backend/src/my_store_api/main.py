@@ -24,20 +24,26 @@ from .routers import (
     admin,
     auth,
     categories,
+    cities,
+    exchanges,
     health,
+    listings,
+    moderation,
     orders,
     products,
+    shops,
     suppliers,
 )
+from .services.storage_service import ensure_upload_dir
 
 settings = get_settings()
 configure_logging(debug=settings.debug)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="my-store API",
-    description="Backend API for the my-store e-commerce platform.",
-    version="0.1.0",
+    title="Swap Point API",
+    description="AI-powered peer-to-peer product exchange marketplace API.",
+    version="0.2.0",
 )
 
 # WHY CORSMiddleware: Allows the Vite/React frontend running on localhost:5173
@@ -52,16 +58,22 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(cities.router)
+app.include_router(shops.router)
 app.include_router(categories.router)
 app.include_router(suppliers.router)
 app.include_router(products.router)
+app.include_router(listings.router)
 app.include_router(orders.router)
+app.include_router(exchanges.router)
 app.include_router(admin.router)
+app.include_router(moderation.router)
 
 # WHY StaticFiles mount: Serves product & category images from one backend
 # location so PostgreSQL stores clean relative paths (`/static/images/...`).
 STATIC_DIR = BACKEND_DIR / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
+ensure_upload_dir()
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -86,9 +98,7 @@ async def log_requests(
 # WHY IntegrityError handler: Turns raw PostgreSQL unique/foreign-key crashes
 # into a clean 409 Conflict JSON response instead of a 500 Internal Server Error.
 @app.exception_handler(IntegrityError)
-def handle_integrity_error(
-    request: Request, exc: IntegrityError
-) -> JSONResponse:
+def handle_integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
     logger.warning("Integrity error on %s: %s", request.url.path, exc.orig)
     return JSONResponse(
         status_code=status.HTTP_409_CONFLICT,

@@ -71,9 +71,7 @@ def get_category_by_name(session: Session, name: str) -> Category | None:
     return session.exec(statement).first()
 
 
-def get_archived_category_by_name(
-    session: Session, name: str
-) -> Category | None:
+def get_archived_category_by_name(session: Session, name: str) -> Category | None:
     statement = select(Category).where(
         func.lower(Category.name) == name.lower(),
         col(Category.deleted_at).is_not(None),
@@ -132,9 +130,7 @@ def get_product(session: Session, product_id: int) -> Product | None:
     return product
 
 
-def get_product_for_update(
-    session: Session, product_id: int
-) -> Product | None:
+def get_product_for_update(session: Session, product_id: int) -> Product | None:
     # WHY with_for_update: Locks product rows during checkout stock deduction.
     statement = (
         select(Product)

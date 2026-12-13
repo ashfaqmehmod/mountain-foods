@@ -4,9 +4,9 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlmodel import Session
 
-from . import crud
+from . import crud, crud_swap
 from .database import get_session
-from .models import Category, Order, Product, User, UserRole
+from .models import Category, ExchangeRequest, Order, Product, User, UserRole
 from .services import auth_service
 
 # WHY Annotated alias: Lets every route declare `session: SessionDep` instead
@@ -39,6 +39,11 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Account not found or inactive.",
         )
+    if user.is_suspended:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is suspended.",
+        )
     return user
 
 
@@ -55,6 +60,18 @@ def require_admin(current_user: CurrentUserDep) -> User:
 
 
 AdminUserDep = Annotated[User, Depends(require_admin)]
+
+
+def require_moderator(current_user: CurrentUserDep) -> User:
+    if current_user.role not in {UserRole.admin, UserRole.moderator}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Moderator or admin access required.",
+        )
+    return current_user
+
+
+ModeratorUserDep = Annotated[User, Depends(require_moderator)]
 
 
 def require_customer(current_user: CurrentUserDep) -> User:
@@ -105,3 +122,15 @@ def get_order_or_404(order_id: int, session: SessionDep) -> Order:
 
 
 OrderDep = Annotated[Order, Depends(get_order_or_404)]
+
+
+def get_exchange_or_404(exchange_id: int, session: SessionDep) -> ExchangeRequest:
+    exchange = crud_swap.get_exchange(session, exchange_id)
+    if exchange is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Exchange not found"
+        )
+    return exchange
+
+
+ExchangeDep = Annotated[ExchangeRequest, Depends(get_exchange_or_404)]

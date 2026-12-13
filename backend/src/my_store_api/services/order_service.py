@@ -16,9 +16,7 @@ def _merge_duplicate_items(raw_items: list[OrderItemCreate]) -> dict[int, int]:
     # WHY merge: `order_items` uses `(order_id, product_id)` as its composite PK.
     quantities: dict[int, int] = {}
     for item in raw_items:
-        quantities[item.product_id] = (
-            quantities.get(item.product_id, 0) + item.quantity
-        )
+        quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
     return quantities
 
 
@@ -57,9 +55,7 @@ def _validate_and_reserve_items(
     built_items: list[OrderItem] = []
     subtotal = Decimal("0")
     for product_id, quantity in sorted(quantities.items()):
-        line_item, line_total = _reserve_single_product(
-            session, product_id, quantity
-        )
+        line_item, line_total = _reserve_single_product(session, product_id, quantity)
         built_items.append(line_item)
         subtotal += line_total
     return built_items, subtotal
@@ -82,9 +78,7 @@ def _sync_delivered_timestamp(order: Order) -> None:
         order.delivered_at = None
 
 
-def place_order(
-    session: Session, current_user: User, payload: OrderCreate
-) -> Order:
+def place_order(session: Session, current_user: User, payload: OrderCreate) -> Order:
     assert current_user.id is not None
     order_items, subtotal = _validate_and_reserve_items(session, payload.items)
     delivery_fee = _calculate_delivery_fee(subtotal)

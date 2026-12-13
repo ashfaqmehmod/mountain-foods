@@ -1,4 +1,4 @@
-# Zaiqa Mart Backend (`backend/`)
+# Mountain Foods Backend (`backend/`)
 
 FastAPI + SQLModel + Alembic + PostgreSQL 16 REST API following a strict layered architecture (`routers/` -> `services/` -> `crud.py` -> `models.py` & `schemas.py`).
 

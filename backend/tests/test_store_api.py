@@ -333,9 +333,7 @@ def test_auth_guards_run_before_missing_resource_404() -> None:
         put_res = client.put("/admin/products/999999", headers=hdrs, json=sample)
         assert put_res.status_code == 403
         assert client.delete("/admin/products/999999", headers=hdrs).status_code == 403
-        patch_res = client.patch(
-            patch_url, headers=hdrs, json={"status": "confirmed"}
-        )
+        patch_res = client.patch(patch_url, headers=hdrs, json={"status": "confirmed"})
         assert patch_res.status_code == 403
     finally:
         _cleanup_test_artifacts(user_ids=user_ids)

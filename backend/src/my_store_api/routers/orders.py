@@ -31,10 +31,7 @@ def list_my_orders(
 @router.get("/{order_id}", response_model=OrderDetail)
 # WHY current_user first: Enforces 401 before OrderDep looks up order_id.
 def get_order(current_user: CurrentUserDep, order: OrderDep) -> Any:
-    if (
-        current_user.role != UserRole.admin
-        and order.user_id != current_user.id
-    ):
+    if current_user.role != UserRole.admin and order.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You can only view your own orders.",
