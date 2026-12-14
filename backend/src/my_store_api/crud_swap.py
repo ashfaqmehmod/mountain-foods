@@ -70,7 +70,7 @@ def save_shop(session: Session, shop: Shop) -> Shop:
 
 def get_listing(session: Session, product_id: int) -> Product | None:
     product = session.get(Product, product_id)
-    if product is None or product.deleted_at is not None:
+    if product is None or product.deleted_at is not None or product.owner_id is None:
         return None
     return product
 
@@ -104,7 +104,10 @@ def list_marketplace_listings(
     limit: int = 50,
     offset: int = 0,
 ) -> list[Product]:
-    stmt = select(Product).where(col(Product.deleted_at).is_(None))
+    stmt = select(Product).where(
+        col(Product.deleted_at).is_(None),
+        col(Product.owner_id).is_not(None),
+    )
     if listing_status is not None:
         stmt = stmt.where(Product.listing_status == listing_status)
     if category_id is not None:

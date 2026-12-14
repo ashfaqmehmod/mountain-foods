@@ -1,18 +1,23 @@
-"""Idempotent local development seed script for Mountain Foods (my-store)."""
+"""Idempotent local development seed script for Swap Point & Mountain Foods."""
 
 import os
 from decimal import Decimal
 
 from dotenv import load_dotenv
 from sqlalchemy import func
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from my_store_api.config import BACKEND_DIR
 from my_store_api.database import engine
 from my_store_api.models import (
+    CashDirection,
     Category,
     City,
+    ExchangeRequest,
+    ExchangeStatus,
+    ExchangeStatusEvent,
     ListingStatus,
+    Message,
     Product,
     ProductCondition,
     Shop,
@@ -388,7 +393,7 @@ SWAP_SEED_LISTINGS = [
         "14500.00",
         ProductCondition.like_new,
         "Wireless noise-cancelling headphones or ergonomic mouse",
-        "/static/images/categories/snacks.jpg",
+        "/static/images/swap/mechanical-keyboard.jpg",
         "user",
     ),
     (
@@ -398,7 +403,7 @@ SWAP_SEED_LISTINGS = [
         "15000.00",
         ProductCondition.good,
         "Mechanical keyboard or portable SSD 1TB",
-        "/static/images/categories/beverages.jpg",
+        "/static/images/swap/wireless-headphones.jpg",
         "trader",
     ),
     (
@@ -408,11 +413,61 @@ SWAP_SEED_LISTINGS = [
         "4500.00",
         ProductCondition.like_new,
         "Scientific calculator or desk study lamp",
-        "/static/images/categories/rice.jpg",
+        "/static/images/swap/programming-books.jpg",
         "user",
     ),
     (
         "SWP-DEMO-04",
+        "English Willow Cricket Bat & Ball Set",
+        "Sports & Fitness",
+        "9500.00",
+        ProductCondition.good,
+        "Badminton racket pair or wireless earbuds",
+        "/static/images/swap/cricket-bat.jpg",
+        "trader",
+    ),
+    (
+        "SWP-DEMO-05",
+        "Yamaha Acoustic Guitar with A-Frame Stand",
+        "Others",
+        "26000.00",
+        ProductCondition.like_new,
+        "Android tablet with stylus or studio headphones",
+        "/static/images/swap/acoustic-guitar.jpg",
+        "user",
+    ),
+    (
+        "SWP-DEMO-06",
+        "Electric Gooseneck Pour-Over Coffee Kettle",
+        "Home & Kitchen",
+        "7800.00",
+        ProductCondition.like_new,
+        "Moka pot, coffee grinder, or kitchen scale",
+        "/static/images/swap/coffee-kettle.jpg",
+        "trader",
+    ),
+    (
+        "SWP-DEMO-07",
+        "Wireless Precision Gaming Controller",
+        "Gaming",
+        "8500.00",
+        ProductCondition.like_new,
+        "Mechanical keyboard or gaming headset",
+        "/static/images/swap/gaming-controller.jpg",
+        "user",
+    ),
+    (
+        "SWP-DEMO-08",
+        "11-Inch Aluminum Tablet with Stylus",
+        "Mobiles & Tablets",
+        "32000.00",
+        ProductCondition.good,
+        "Acoustic guitar or noise-cancelling headphones + cash",
+        "/static/images/swap/smart-tablet.jpg",
+        "trader",
+    ),
+    (
+        "SWP-DEMO-09",
         "Karakoram Wild Sidr Honey 500 g",
         "Groceries & Pantry",
         "2850.00",
@@ -422,24 +477,14 @@ SWAP_SEED_LISTINGS = [
         "trader",
     ),
     (
-        "SWP-DEMO-05",
+        "SWP-DEMO-10",
         "Hunza Sun-Dried Apricots & Almonds Gift Box",
         "Groceries & Pantry",
         "3200.00",
         ProductCondition.new,
-        "Wild mountain honey or green tea gift pack",
+        "Wild mountain honey or Kashmiri green tea gift pack",
         "/static/images/products/hunza-apricots.jpg",
         "user",
-    ),
-    (
-        "SWP-DEMO-06",
-        "Kashmiri Kahwa Green Tea Artisan Tin",
-        "Groceries & Pantry",
-        "1200.00",
-        ProductCondition.new,
-        "Himalayan pink salt or ceramic teapot",
-        "/static/images/products/mountain-green-tea.jpg",
-        "trader",
     ),
 ]
 
@@ -449,34 +494,127 @@ def _ensure_swap_listings(
     *,
     categories: dict[str, Category],
     shops_by_key: dict[str, tuple[User, Shop]],
-) -> None:
+) -> dict[str, Product]:
     now = utc_now()
+    seeded: dict[str, Product] = {}
     for sku, name, cat_name, price, cond, want, img, owner_key in SWAP_SEED_LISTINGS:
-        if session.exec(select(Product).where(Product.sku == sku)).first():
-            continue
         owner, shop = shops_by_key[owner_key]
         cat = categories[cat_name]
         assert cat.category_id is not None and shop.shop_id is not None
-        session.add(
-            Product(
-                sku=sku,
-                name=name,
-                category_id=cat.category_id,
-                shop_id=shop.shop_id,
-                owner_id=owner.id,
-                description=f"{name} in {cond.value.replace('_', ' ')} condition.",
-                condition=cond,
-                estimated_value_pkr=Decimal(price),
-                unit_price=Decimal(price),
-                stock_quantity=1,
-                desired_exchange=want,
-                listing_status=ListingStatus.active,
-                user_approved_at=now,
-                published_at=now,
-                image_url=img,
-                image_alt=name,
-            )
+        existing = session.exec(select(Product).where(Product.sku == sku)).first()
+        if existing is not None:
+            existing.name = name
+            existing.category_id = cat.category_id
+            existing.shop_id = shop.shop_id
+            existing.owner_id = owner.id
+            existing.condition = cond
+            existing.estimated_value_pkr = Decimal(price)
+            existing.unit_price = Decimal(price)
+            existing.desired_exchange = want
+            existing.image_url = img
+            existing.image_alt = name
+            existing.deleted_at = None
+            if existing.listing_status not in {
+                ListingStatus.reserved,
+                ListingStatus.exchanged,
+            }:
+                existing.listing_status = ListingStatus.active
+            session.add(existing)
+            session.flush()
+            seeded[sku] = existing
+            continue
+
+        product = Product(
+            sku=sku,
+            name=name,
+            category_id=cat.category_id,
+            shop_id=shop.shop_id,
+            owner_id=owner.id,
+            description=f"{name} in {cond.value.replace('_', ' ')} condition.",
+            condition=cond,
+            estimated_value_pkr=Decimal(price),
+            unit_price=Decimal(price),
+            stock_quantity=1,
+            desired_exchange=want,
+            listing_status=ListingStatus.active,
+            user_approved_at=now,
+            published_at=now,
+            image_url=img,
+            image_alt=name,
         )
+        session.add(product)
+        session.flush()
+        seeded[sku] = product
+    return seeded
+
+
+def _ensure_demo_exchange(
+    session: Session,
+    *,
+    listings: dict[str, Product],
+    proposer: User,
+    receiver: User,
+) -> None:
+    offered = listings["SWP-DEMO-01"]
+    requested = listings["SWP-DEMO-02"]
+    assert (
+        proposer.id is not None
+        and receiver.id is not None
+        and offered.product_id is not None
+        and requested.product_id is not None
+    )
+    existing = session.exec(
+        select(ExchangeRequest).where(
+            ExchangeRequest.offered_product_id == offered.product_id,
+            ExchangeRequest.requested_product_id == requested.product_id,
+            col(ExchangeRequest.deleted_at).is_(None),
+        )
+    ).first()
+    if existing is not None:
+        return
+
+    exchange = ExchangeRequest(
+        proposer_id=proposer.id,
+        receiver_id=receiver.id,
+        offered_product_id=offered.product_id,
+        requested_product_id=requested.product_id,
+        cash_topup_pkr=Decimal("500.00"),
+        cash_direction=CashDirection.proposer_pays,
+        status=ExchangeStatus.pending,
+    )
+    session.add(exchange)
+    session.flush()
+    assert exchange.exchange_id is not None
+
+    session.add(
+        ExchangeStatusEvent(
+            exchange_id=exchange.exchange_id,
+            actor_id=proposer.id,
+            from_status=None,
+            to_status=ExchangeStatus.pending,
+            note="Proposed Keychron K2 + Rs. 500 top-up for Sony WH-CH720N.",
+        )
+    )
+    session.add(
+        Message(
+            exchange_id=exchange.exchange_id,
+            sender_id=proposer.id,
+            body=(
+                "Hi! My Keychron K2 includes original keycaps and USB-C cable. "
+                "Happy to add Rs. 500 to balance the Sony headphones."
+            ),
+        )
+    )
+    session.add(
+        Message(
+            exchange_id=exchange.exchange_id,
+            sender_id=receiver.id,
+            body=(
+                "Thanks for the offer! Do you have all accessories in the box? "
+                "We can inspect both items before confirming final terms."
+            ),
+        )
+    )
 
 
 def _ensure_categories(session: Session) -> dict[str, Category]:
@@ -592,13 +730,19 @@ def seed() -> None:
             city_id=lahore_id,
             bio="Audio gear, mountain honey, and quality everyday swaps.",
         )
-        _ensure_swap_listings(
+        swap_listings = _ensure_swap_listings(
             session,
             categories=categories,
             shops_by_key={
                 "user": (demo_user, shop_user),
                 "trader": (trader_user, shop_trader),
             },
+        )
+        _ensure_demo_exchange(
+            session,
+            listings=swap_listings,
+            proposer=demo_user,
+            receiver=trader_user,
         )
         session.commit()
     print(

@@ -404,6 +404,14 @@ def test_swap_point_filters_shop_crud_cancel_dispute_and_audit_logs() -> None:
         pid_del = _create_draft(tok_1, cat_id, "Temp Draft To Delete", "Notebook")
         prod_ids.extend([pid_1, pid_2, pid_del])
 
+        all_listings = client.get("/listings")
+        assert all_listings.status_code == 200
+        assert len(all_listings.json()) > 0
+        assert all(
+            row["owner_id"] is not None and row["shop_id"] is not None
+            for row in all_listings.json()
+        )
+
         filtered = client.get(
             "/listings",
             params={

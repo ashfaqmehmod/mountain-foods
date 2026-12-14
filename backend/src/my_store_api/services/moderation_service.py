@@ -42,6 +42,7 @@ def get_moderation_overview(session: Session) -> ModerationOverviewRead:
             .select_from(Product)
             .where(
                 Product.listing_status == ListingStatus.active,
+                col(Product.owner_id).is_not(None),
                 col(Product.deleted_at).is_(None),
             )
         ).one()
@@ -52,6 +53,7 @@ def get_moderation_overview(session: Session) -> ModerationOverviewRead:
             .select_from(Product)
             .where(
                 Product.listing_status == ListingStatus.flagged,
+                col(Product.owner_id).is_not(None),
                 col(Product.deleted_at).is_(None),
             )
         ).one()
