@@ -246,22 +246,20 @@ CATEGORY_KEYWORD_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "rice",
         ),
     ),
-    ("Wild Honey", ("honey", "sidr", "acacia")),
-    ("Dry Fruits", ("almond", "apricot", "walnut", "dates", "raisin", "nuts")),
-    ("Spices & Salts", ("salt", "saffron", "spice", "masala", "turmeric")),
-    ("Tea & Herbs", ("tea", "kahwa", "herbal", "mint")),
 )
 
 
 def _infer_category_from_text(text: str, valid_categories: list[str]) -> str:
     lowered = text.lower()
-    valid_lower = {v.lower() for v in valid_categories}
+    valid_lower = {v.lower(): v for v in valid_categories}
     for candidate_cat, keywords in CATEGORY_KEYWORD_HINTS:
         if candidate_cat.lower() in valid_lower and any(
             kw in lowered for kw in keywords
         ):
             return _normalize_category_choice(candidate_cat, valid_categories)
-    return valid_categories[0] if valid_categories else "Electronics"
+    if "others" in valid_lower:
+        return valid_lower["others"]
+    return valid_categories[0] if valid_categories else "Others"
 
 
 def build_fallback_extraction(

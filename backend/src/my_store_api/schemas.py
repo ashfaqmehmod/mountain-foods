@@ -102,7 +102,7 @@ class ProductRead(SQLModel):
     sku: str
     name: str
     category_id: int
-    supplier_id: int
+    supplier_id: int | None = None
     unit_price: Decimal
     stock_quantity: int
     is_discontinued: bool

@@ -34,16 +34,7 @@ SEED_CITIES = [
     ("Quetta", "Balochistan"),
 ]
 
-SEED_CATEGORIES = (
-    "Electronics",
-    "Mobiles & Tablets",
-    "Books & Study",
-    "Home & Kitchen",
-    "Fashion & Apparel",
-    "Sports & Fitness",
-    "Gaming",
-    "Tools & DIY",
-    "Groceries & Pantry",
+LEGACY_GROCERY_CATEGORIES = (
     "Rice",
     "Flour",
     "Cooking Oil",
@@ -58,6 +49,19 @@ SEED_CATEGORIES = (
     "Dry Fruits",
     "Wild Honey",
     "Organic Herbs",
+)
+
+SEED_CATEGORIES = (
+    "Electronics",
+    "Mobiles & Tablets",
+    "Books & Study",
+    "Home & Kitchen",
+    "Fashion & Apparel",
+    "Sports & Fitness",
+    "Gaming",
+    "Tools & DIY",
+    "Groceries & Pantry",
+    "Others",
 )
 
 SEED_PRODUCTS = [
@@ -476,6 +480,15 @@ def _ensure_swap_listings(
 
 
 def _ensure_categories(session: Session) -> dict[str, Category]:
+    now = utc_now()
+    for legacy_name in LEGACY_GROCERY_CATEGORIES:
+        legacy_cat = session.exec(
+            select(Category).where(func.lower(Category.name) == legacy_name.lower())
+        ).first()
+        if legacy_cat is not None and legacy_cat.deleted_at is None:
+            legacy_cat.deleted_at = now
+            session.add(legacy_cat)
+
     categories_by_name: dict[str, Category] = {}
     for name in SEED_CATEGORIES:
         cat = session.exec(
@@ -499,7 +512,7 @@ def _ensure_products(
 ) -> None:
     assert supplier.supplier_id is not None
     for sku, name, category_name, price, stock, image_url in SEED_PRODUCTS:
-        category = categories[category_name]
+        category = categories.get(category_name, categories["Others"])
         assert category.category_id is not None
         existing = session.exec(select(Product).where(Product.sku == sku)).first()
         if existing is not None:
