@@ -39,7 +39,7 @@ const SECTION_TITLES = {
 };
 
 export default function AdminDashboardPage() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, isModerator, logout } = useAuth();
   const navigate = useNavigate();
 
   const [activeSection, setActiveSection] = useState("moderation");
@@ -199,6 +199,7 @@ export default function AdminDashboardPage() {
       <AdminSidebar
         activeSection={activeSection}
         onSelectSection={handleSelectSection}
+        isAdmin={isAdmin}
         productCount={products.length}
         pendingOrderCount={pendingOrderCount}
         isMobileOpen={isMobileSidebarOpen}
@@ -233,7 +234,8 @@ export default function AdminDashboardPage() {
 
             <AccountDropdown
               user={user}
-              isAdmin
+              isAdmin={isAdmin}
+              isModerator={isModerator}
               isAdminConsole
               onLogout={handleLogout}
             />

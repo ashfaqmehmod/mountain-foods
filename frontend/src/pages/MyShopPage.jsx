@@ -356,7 +356,7 @@ export default function MyShopPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {item.listing_status === "draft" && (
+                  {["draft", "pending_ai", "pending_approval"].includes(item.listing_status) && (
                     <Link
                       to={`/listings/new?draftId=${item.product_id}`}
                       className="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700"

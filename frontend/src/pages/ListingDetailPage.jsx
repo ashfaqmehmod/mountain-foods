@@ -46,6 +46,7 @@ export default function ListingDetailPage() {
   const [modalFixedOffered, setModalFixedOffered] = useState(null);
 
   const justPublished = searchParams.get("published") === "1";
+  const wasFlagged = searchParams.get("flagged") === "1";
 
   useEffect(() => {
     let isMounted = true;
@@ -151,6 +152,12 @@ export default function ListingDetailPage() {
       {justPublished && (
         <div className="rounded-2xl bg-teal-50 border border-teal-200 px-4 py-3 text-xs sm:text-sm font-semibold text-teal-900">
           Listing reviewed, approved, and synced with Swap Point AI recommendations!
+        </div>
+      )}
+
+      {wasFlagged && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-900">
+          Safety review triggered: this listing was queued for human moderation in /admin before appearing publicly.
         </div>
       )}
 
@@ -271,7 +278,7 @@ export default function ListingDetailPage() {
 
             {isOwner ? (
               <div className="flex flex-wrap gap-2">
-                {listing.listing_status === "draft" && (
+                {["draft", "pending_ai", "pending_approval"].includes(listing.listing_status) && (
                   <Link
                     to={`/listings/new?draftId=${listing.product_id}`}
                     className="px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700"

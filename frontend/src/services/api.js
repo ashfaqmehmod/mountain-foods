@@ -234,7 +234,7 @@ export const fetchModerationOverview = (token = null) =>
 export const fetchModerationListings = (token = null, statusFilter = "") =>
   fetchJsonFromApi(
     "/admin/moderation/listings",
-    statusFilter ? { status_filter: statusFilter } : {},
+    statusFilter ? { listing_status: statusFilter } : {},
     token
   );
 export const moderateListing = (productId, payload, token = null) =>

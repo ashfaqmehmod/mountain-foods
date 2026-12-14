@@ -18,21 +18,26 @@ import {
 function SidebarContent({
   activeSection,
   onSelectSection,
+  isAdmin,
   productCount,
   pendingOrderCount,
   onCloseMobile,
 }) {
   const navItems = [
     { id: "moderation", label: "Moderation & AI", Icon: ShieldIcon, badge: null },
-    { id: "overview", label: "Legacy Overview", Icon: LayoutGridIcon, badge: null },
-    { id: "products", label: "Legacy Catalog", Icon: PackageIcon, badge: productCount },
-    {
-      id: "orders",
-      label: "Legacy Orders",
-      Icon: ClipboardListIcon,
-      badge: pendingOrderCount > 0 ? pendingOrderCount : null,
-      highlightBadge: pendingOrderCount > 0,
-    },
+    ...(isAdmin
+      ? [
+          { id: "overview", label: "Legacy Overview", Icon: LayoutGridIcon, badge: null },
+          { id: "products", label: "Legacy Catalog", Icon: PackageIcon, badge: productCount },
+          {
+            id: "orders",
+            label: "Legacy Orders",
+            Icon: ClipboardListIcon,
+            badge: pendingOrderCount > 0 ? pendingOrderCount : null,
+            highlightBadge: pendingOrderCount > 0,
+          },
+        ]
+      : []),
   ];
 
   function handleSelect(sectionId) {
@@ -127,6 +132,7 @@ function SidebarContent({
 export default function AdminSidebar({
   activeSection,
   onSelectSection,
+  isAdmin = true,
   productCount,
   pendingOrderCount,
   isMobileOpen,
@@ -140,6 +146,7 @@ export default function AdminSidebar({
         <SidebarContent
           activeSection={activeSection}
           onSelectSection={onSelectSection}
+          isAdmin={isAdmin}
           productCount={productCount}
           pendingOrderCount={pendingOrderCount}
         />
@@ -169,6 +176,7 @@ export default function AdminSidebar({
           <SidebarContent
             activeSection={activeSection}
             onSelectSection={onSelectSection}
+            isAdmin={isAdmin}
             productCount={productCount}
             pendingOrderCount={pendingOrderCount}
             onCloseMobile={onCloseMobile}

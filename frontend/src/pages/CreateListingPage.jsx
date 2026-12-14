@@ -183,6 +183,7 @@ export default function CreateListingPage() {
   const [draftNotes, setDraftNotes] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [blobPreviewUrl, setBlobPreviewUrl] = useState("");
 
   // Step 2 human-approved fields
   const [finalName, setFinalName] = useState("");
@@ -264,9 +265,21 @@ export default function CreateListingPage() {
     setStep(2);
   }
 
+  useEffect(() => {
+    return () => {
+      if (blobPreviewUrl) {
+        URL.revokeObjectURL(blobPreviewUrl);
+      }
+    };
+  }, [blobPreviewUrl]);
+
   function handleFileChange(event) {
     const file = event.target.files?.[0];
     setErrorMessage("");
+    if (blobPreviewUrl) {
+      URL.revokeObjectURL(blobPreviewUrl);
+      setBlobPreviewUrl("");
+    }
     if (!file) {
       setSelectedFile(null);
       setPreviewUrl("");
@@ -276,35 +289,50 @@ export default function CreateListingPage() {
       setErrorMessage("Image exceeds the 5 MB upload limit. Please pick a smaller image.");
       return;
     }
+    const nextBlob = URL.createObjectURL(file);
     setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setBlobPreviewUrl(nextBlob);
+    setPreviewUrl(nextBlob);
   }
 
   async function handleRunAiWorkflow(event) {
     event.preventDefault();
     setErrorMessage("");
     try {
-      setBusyMessage("Creating draft listing...");
-      const created = await createListingDraft(
-        {
-          name: draftName,
-          category_id: Number(draftCategoryId),
-          description: draftNotes || null,
-          condition: draftCondition,
-          estimated_value_pkr: Number(draftValue || 0),
-          desired_exchange: draftDesired || null,
-        },
-        token
-      );
+      let currentDraft = draft;
+      if (!currentDraft) {
+        setBusyMessage("Creating draft listing...");
+        currentDraft = await createListingDraft(
+          {
+            name: draftName,
+            category_id: Number(draftCategoryId),
+            description: draftNotes || null,
+            condition: draftCondition,
+            estimated_value_pkr: Number(draftValue || 0),
+            desired_exchange: draftDesired || null,
+          },
+          token
+        );
+        setDraft(currentDraft);
+      }
 
       if (selectedFile) {
         setBusyMessage("Uploading product photo...");
-        await uploadListingImage(created.product_id, selectedFile, token);
+        currentDraft = await uploadListingImage(
+          currentDraft.product_id,
+          selectedFile,
+          token
+        );
+        setDraft(currentDraft);
       }
 
       setBusyMessage("Running OpenAI Vision analysis...");
-      const analyzed = await runListingAiAnalysis(created.product_id, draftNotes, token);
-      hydrateStepTwo(analyzed, analyzed.latest_ai_analysis, categories);
+      const analyzed = await runListingAiAnalysis(
+        currentDraft.product_id,
+        draftNotes,
+        token
+      );
+      hydrateStepTwo(currentDraft, analyzed, categories);
     } catch (err) {
       setErrorMessage(err.message);
     } finally {
@@ -339,7 +367,8 @@ export default function CreateListingPage() {
         },
         token
       );
-      navigate(`/listings/${published.product_id}?published=1`);
+      const flagParam = published.listing_status === "flagged" ? "flagged=1" : "published=1";
+      navigate(`/listings/${published.product_id}?${flagParam}`);
     } catch (err) {
       setErrorMessage(err.message);
     } finally {

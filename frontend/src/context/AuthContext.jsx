@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
         setUser(freshUser);
       })
       .catch((error) => {
-        if (isMounted && error?.status === 401) {
+        if (isMounted && (error?.status === 401 || error?.status === 403)) {
           clearStoredSession();
           setToken(null);
           setUser(null);

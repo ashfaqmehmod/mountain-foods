@@ -191,9 +191,8 @@ export default function ExchangeDetailPage() {
   const canAcceptOffer = exchange.status !== "pending" || !amProposer;
   const canConfirmTerms = ["pending", "counteroffered", "negotiating"].includes(exchange.status);
   const canConfirmComplete = exchange.status === "terms_confirmed";
-  const isTerminal = ["completed", "cancelled", "rejected", "disputed"].includes(
-    exchange.status
-  );
+  const isTerminal = ["completed", "cancelled", "rejected"].includes(exchange.status);
+  const canDispute = !isTerminal && exchange.status !== "disputed";
   const alreadyReviewed = exchange.reviews?.some((r) => r.reviewer_id === user?.id);
 
   return (
@@ -442,17 +441,19 @@ export default function ExchangeDetailPage() {
                 >
                   Cancel Exchange
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runAction("Disputing...", () =>
-                      disputeExchange(id, "Flagged for moderator review", token)
-                    )
-                  }
-                  className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-                >
-                  Report Dispute
-                </button>
+                {canDispute && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runAction("Disputing...", () =>
+                        disputeExchange(id, "Flagged for moderator review", token)
+                      )
+                    }
+                    className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                  >
+                    Report Dispute
+                  </button>
+                )}
               </div>
             )}
           </section>
@@ -520,22 +521,28 @@ export default function ExchangeDetailPage() {
               )}
             </div>
 
-            <form onSubmit={handleSendMessage} className="flex gap-2">
-              <input
-                type="text"
-                value={messageBody}
-                onChange={(e) => setMessageBody(e.target.value)}
-                placeholder="Write a private message about condition, cash top-up, or meetup..."
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm"
-              />
-              <button
-                type="submit"
-                disabled={Boolean(busyAction)}
-                className="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 cursor-pointer disabled:opacity-60"
-              >
-                Send
-              </button>
-            </form>
+            {isTerminal ? (
+              <p className="text-xs text-slate-500 text-center py-1">
+                Messaging is closed because this exchange is {exchange.status}.
+              </p>
+            ) : (
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <input
+                  type="text"
+                  value={messageBody}
+                  onChange={(e) => setMessageBody(e.target.value)}
+                  placeholder="Write a private message about condition, cash top-up, or meetup..."
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={Boolean(busyAction)}
+                  className="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 cursor-pointer disabled:opacity-60"
+                >
+                  Send
+                </button>
+              </form>
+            )}
           </section>
 
           {exchange.status === "completed" && (
