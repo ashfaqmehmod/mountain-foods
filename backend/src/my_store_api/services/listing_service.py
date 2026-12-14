@@ -1,3 +1,4 @@
+from decimal import Decimal
 from uuid import uuid4
 
 from fastapi import HTTPException, status
@@ -216,15 +217,35 @@ def run_ai_listing_analysis(
 
 
 def _resolve_human_decision(
-    analysis: AIAnalysis | None, payload: ListingPublishRequest
+    session: Session,
+    analysis: AIAnalysis | None,
+    payload: ListingPublishRequest,
 ) -> HumanDecision:
     if payload.human_decision == HumanDecision.rejected:
         return HumanDecision.rejected
+    if payload.human_decision == HumanDecision.edited:
+        return HumanDecision.edited
     if analysis is None or not analysis.suggested_title:
         return HumanDecision.approved
+    category = crud.get_category(session, payload.category_id)
+    cat_name = category.name.strip().lower() if category else ""
+    ai_cat = (analysis.suggested_category or "").strip().lower()
+    ai_cond = analysis.suggested_condition or payload.condition
+    ai_mid = (
+        (
+            Decimal(analysis.estimated_value_min_pkr or 0)
+            + Decimal(analysis.estimated_value_max_pkr or 0)
+        )
+        / Decimal("2")
+        if (analysis.estimated_value_min_pkr or analysis.estimated_value_max_pkr)
+        else payload.estimated_value_pkr
+    )
     changed = (
         payload.name.strip() != analysis.suggested_title.strip()
         or payload.description.strip() != (analysis.suggested_description or "").strip()
+        or (bool(ai_cat) and cat_name != ai_cat)
+        or payload.condition != ai_cond
+        or abs(payload.estimated_value_pkr - ai_mid) > Decimal("1")
     )
     return HumanDecision.edited if changed else HumanDecision.approved
 
@@ -247,7 +268,7 @@ def publish_listing_with_approval(
     latest_ai = crud_swap.get_latest_ai_analysis(session, product.product_id)
     now = utc_now()
     if latest_ai is not None:
-        latest_ai.human_decision = _resolve_human_decision(latest_ai, payload)
+        latest_ai.human_decision = _resolve_human_decision(session, latest_ai, payload)
         latest_ai.reviewed_at = now
         session.add(latest_ai)
 
@@ -265,7 +286,9 @@ def publish_listing_with_approval(
 
     # WHY human moderation routing: Safety-flagged items never auto-delete or
     # auto-publish; they route to human moderators inside /admin.
-    if latest_ai is not None and latest_ai.safety_flag:
+    if payload.human_decision == HumanDecision.rejected:
+        product.listing_status = ListingStatus.rejected
+    elif latest_ai is not None and latest_ai.safety_flag:
         product.listing_status = ListingStatus.flagged
     else:
         product.listing_status = ListingStatus.active
@@ -328,8 +351,6 @@ def get_listing_matches(
         if refresh
         else crud_swap.list_match_recommendations(session, product.product_id)
     )
-    if not recs and not refresh:
-        recs = ai_service.recommend_exchange_matches(session, product)
 
     cand_ids = [r.candidate_product_id for r in recs]
     cand_map = crud_swap.get_products_map(session, cand_ids)
@@ -378,7 +399,8 @@ def update_match_status(
     rec.status = new_status
     session.add(rec)
     session.commit()
-    return rec.status
+    session.refresh(rec)
+    return MatchStatus(rec.status)
 
 
 def list_public_listings(

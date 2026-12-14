@@ -1,3 +1,5 @@
+from html import escape
+
 from fastapi import HTTPException, status
 from sqlmodel import Session
 
@@ -67,17 +69,18 @@ def _notify_user_email(
         return
     base_url = get_settings().app_public_url.rstrip("/")
     link = f"{base_url}/exchanges/{exchange_id}"
-    html = (
-        f"<p>Hello {recipient.name},</p>"
-        f"<p>{summary_line}</p>"
-        f'<p><a href="{link}">Open Exchange #{exchange_id} on Swap Point</a></p>'
+    html_body = (
+        f"<p>Hello {escape(recipient.name)},</p>"
+        f"<p>{escape(summary_line)}</p>"
+        f'<p><a href="{escape(link)}">'
+        f"Open Exchange #{exchange_id} on Swap Point</a></p>"
     )
     email_service.send_exchange_email(
         session,
         recipient_email=recipient.email,
         event_type=event_type,
         subject=subject,
-        html_body=html,
+        html_body=html_body,
     )
 
 
@@ -206,6 +209,11 @@ def propose_exchange(
     direction = (
         CashDirection.none if payload.cash_topup_pkr == 0 else payload.cash_direction
     )
+    if payload.cash_topup_pkr > 0 and direction == CashDirection.none:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Specify cash_direction when cash_topup_pkr is greater than 0.",
+        )
 
     exchange = ExchangeRequest(
         proposer_id=user.id,
@@ -217,8 +225,7 @@ def propose_exchange(
         status=ExchangeStatus.pending,
     )
     session.add(exchange)
-    session.commit()
-    session.refresh(exchange)
+    session.flush()
     assert exchange.exchange_id is not None
 
     _record_status_event(
@@ -262,7 +269,9 @@ def _apply_counteroffer_terms(
 ) -> ExchangeStatus:
     if payload.cash_topup_pkr is not None:
         exchange.cash_topup_pkr = payload.cash_topup_pkr
-    if payload.cash_direction is not None:
+    if exchange.cash_topup_pkr == 0:
+        exchange.cash_direction = CashDirection.none
+    elif payload.cash_direction is not None:
         exchange.cash_direction = payload.cash_direction
     if payload.offered_product_id is not None:
         alt = crud_swap.get_listing(session, payload.offered_product_id)

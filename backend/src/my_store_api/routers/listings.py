@@ -163,8 +163,13 @@ def publish_listing(
 
 @router.get("/{product_id}/matches", response_model=list[MatchRecommendationRead])
 def get_listing_matches(
-    product: ProductDep, session: SessionDep
+    current_user: CurrentUserDep, product: ProductDep, session: SessionDep
 ) -> list[MatchRecommendationRead]:
+    if product.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the listing owner can view AI match recommendations.",
+        )
     return listing_service.get_listing_matches(session, product, refresh=False)
 
 

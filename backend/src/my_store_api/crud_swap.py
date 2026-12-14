@@ -11,8 +11,10 @@ from .models import (
     EmailNotification,
     ExchangeRequest,
     ExchangeReview,
+    ExchangeStatus,
     ExchangeStatusEvent,
     ListingStatus,
+    MatchStatus,
     Message,
     ModerationLog,
     Product,
@@ -157,7 +159,10 @@ def list_match_recommendations(
 ) -> list[AIMatchRecommendation]:
     stmt = (
         select(AIMatchRecommendation)
-        .where(AIMatchRecommendation.source_product_id == source_product_id)
+        .where(
+            AIMatchRecommendation.source_product_id == source_product_id,
+            col(AIMatchRecommendation.status) != MatchStatus.dismissed,
+        )
         .order_by(col(AIMatchRecommendation.match_score).desc())
     )
     return list(session.exec(stmt).all())
@@ -184,16 +189,21 @@ def get_exchange(session: Session, exchange_id: int) -> ExchangeRequest | None:
 
 
 def list_user_exchanges(
-    session: Session, user_id: int, limit: int = 50, offset: int = 0
+    session: Session,
+    user_id: int,
+    limit: int = 50,
+    offset: int = 0,
+    status_filter: ExchangeStatus | None = None,
 ) -> list[ExchangeRequest]:
+    stmt = select(ExchangeRequest).where(
+        col(ExchangeRequest.deleted_at).is_(None),
+        (ExchangeRequest.proposer_id == user_id)
+        | (ExchangeRequest.receiver_id == user_id),
+    )
+    if status_filter is not None:
+        stmt = stmt.where(ExchangeRequest.status == status_filter)
     stmt = (
-        select(ExchangeRequest)
-        .where(
-            col(ExchangeRequest.deleted_at).is_(None),
-            (ExchangeRequest.proposer_id == user_id)
-            | (ExchangeRequest.receiver_id == user_id),
-        )
-        .order_by(col(ExchangeRequest.updated_at).desc())
+        stmt.order_by(col(ExchangeRequest.updated_at).desc())
         .offset(offset)
         .limit(limit)
     )

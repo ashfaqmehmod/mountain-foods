@@ -54,9 +54,9 @@ class AIMatchBatchOutput(BaseModel):
 def _encode_local_image_data_url(image_url: str | None) -> str | None:
     if not image_url or not image_url.startswith("/static/"):
         return image_url
-    rel = image_url.lstrip("/")
-    file_path = BACKEND_DIR / rel
-    if not file_path.is_file():
+    static_root = (BACKEND_DIR / "static").resolve()
+    file_path = (BACKEND_DIR / image_url.lstrip("/")).resolve()
+    if not file_path.is_relative_to(static_root) or not file_path.is_file():
         return None
     mime, _ = mimetypes.guess_type(str(file_path))
     encoded = base64.b64encode(file_path.read_bytes()).decode("ascii")

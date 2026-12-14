@@ -24,12 +24,17 @@ router = APIRouter(prefix="/exchanges", tags=["exchanges & messaging"])
 def list_my_exchanges(
     current_user: CurrentUserDep,
     session: SessionDep,
+    status_filter: ExchangeStatus | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[ExchangeRead]:
     assert current_user.id is not None
     rows = crud_swap.list_user_exchanges(
-        session, current_user.id, limit=limit, offset=offset
+        session,
+        current_user.id,
+        limit=limit,
+        offset=offset,
+        status_filter=status_filter,
     )
     return [exchange_service.build_exchange_read(session, row) for row in rows]
 

@@ -353,3 +353,176 @@ def test_moderation_security_guards_and_user_suspension() -> None:
         assert client.get("/profile", headers=_auth(tok)).status_code == 403
     finally:
         _cleanup(user_ids=[uid])
+
+
+def test_swap_point_filters_shop_crud_cancel_dispute_and_audit_logs() -> None:
+    tok_1, uid_1 = _signup_member("filt1")
+    tok_2, uid_2 = _signup_member("filt2")
+    admin_tok = _login_admin()
+    shop_ids: list[int] = []
+    prod_ids: list[int] = []
+    ex_ids: list[int] = []
+    cat_id = _first_category_id()
+
+    try:
+        cities = client.get("/cities")
+        assert cities.status_code == 200
+        assert len(cities.json()) >= 8
+
+        prof = client.get("/profile", headers=_auth(tok_1))
+        assert prof.status_code == 200
+        upd_prof = client.patch(
+            "/profile",
+            headers=_auth(tok_1),
+            json={"bio": "Lahore tech swapper", "phone": "0300-1234567"},
+        )
+        assert upd_prof.status_code == 200
+        assert upd_prof.json()["bio"] == "Lahore tech swapper"
+
+        sid_1, slug_1 = _create_shop(tok_1, f"Hub One {uuid4().hex[:5]}")
+        sid_2, _slug_2 = _create_shop(tok_2, f"Hub Two {uuid4().hex[:5]}")
+        shop_ids.extend([sid_1, sid_2])
+
+        upd_shop = client.patch(
+            "/shops/me",
+            headers=_auth(tok_1),
+            json={
+                "name": f"Hub One Updated {uuid4().hex[:4]}",
+                "bio": "Updated shop bio",
+            },
+        )
+        assert upd_shop.status_code == 200
+        assert upd_shop.json()["bio"] == "Updated shop bio"
+        slug_1 = str(upd_shop.json()["slug"])
+        assert client.get("/shops").status_code == 200
+        assert client.get(f"/shops/{slug_1}").status_code == 200
+
+        pid_1 = _publish_approved(
+            tok_1, cat_id, "Unique Mechanical Desk Lamp", "Monitor"
+        )
+        pid_2 = _publish_approved(tok_2, cat_id, "Unique OLED Portable Monitor", "Lamp")
+        pid_del = _create_draft(tok_1, cat_id, "Temp Draft To Delete", "Notebook")
+        prod_ids.extend([pid_1, pid_2, pid_del])
+
+        filtered = client.get(
+            "/listings",
+            params={
+                "category_id": cat_id,
+                "city_id": 1,
+                "condition": "good",
+                "min_value": 10000,
+                "max_value": 15000,
+                "search": "Unique Mechanical Desk Lamp",
+            },
+        )
+        assert filtered.status_code == 200
+        assert any(row["product_id"] == pid_1 for row in filtered.json())
+
+        patched = client.patch(
+            f"/listings/{pid_1}",
+            headers=_auth(tok_1),
+            json={"desired_exchange": "4K Monitor"},
+        )
+        assert patched.status_code == 200
+        assert patched.json()["desired_exchange"] == "4K Monitor"
+
+        # Match security guard & dismiss persistence
+        assert client.get(f"/listings/{pid_1}/matches").status_code == 401
+        assert (
+            client.get(f"/listings/{pid_1}/matches", headers=_auth(tok_2)).status_code
+            == 403
+        )
+        refreshed = client.post(
+            f"/listings/{pid_1}/matches/refresh", headers=_auth(tok_1)
+        )
+        assert refreshed.status_code == 200
+        if refreshed.json():
+            first_rec_id = int(refreshed.json()[0]["recommendation_id"])
+            dismiss = client.patch(
+                f"/listings/matches/{first_rec_id}",
+                headers=_auth(tok_1),
+                json={"status": "dismissed"},
+            )
+            assert dismiss.status_code == 200
+            after_dismiss = client.get(
+                f"/listings/{pid_1}/matches", headers=_auth(tok_1)
+            ).json()
+            assert all(r["recommendation_id"] != first_rec_id for r in after_dismiss)
+
+        assert (
+            client.delete(f"/listings/{pid_del}", headers=_auth(tok_1)).status_code
+            == 204
+        )
+        assert client.get(f"/listings/{pid_del}").status_code == 404
+
+        # Exchange cancel, dispute & status_filter checks
+        ex_cancel = client.post(
+            "/exchanges",
+            headers=_auth(tok_1),
+            json={
+                "offered_product_id": pid_1,
+                "requested_product_id": pid_2,
+                "cash_topup_pkr": "0.00",
+                "cash_direction": "none",
+            },
+        )
+        assert ex_cancel.status_code == 201
+        eid_cancel = int(ex_cancel.json()["exchange_id"])
+        ex_ids.append(eid_cancel)
+        assert (
+            client.post(
+                f"/exchanges/{eid_cancel}/cancel",
+                headers=_auth(tok_1),
+                json={"note": "Schedule conflict"},
+            ).json()["status"]
+            == "cancelled"
+        )
+
+        ex_disp = client.post(
+            "/exchanges",
+            headers=_auth(tok_1),
+            json={
+                "offered_product_id": pid_1,
+                "requested_product_id": pid_2,
+                "cash_topup_pkr": "500.00",
+                "cash_direction": "proposer_pays",
+            },
+        )
+        assert ex_disp.status_code == 201
+        eid_disp = int(ex_disp.json()["exchange_id"])
+        ex_ids.append(eid_disp)
+        assert (
+            client.post(
+                f"/exchanges/{eid_disp}/dispute",
+                headers=_auth(tok_2),
+                json={"note": "Item condition question"},
+            ).json()["status"]
+            == "disputed"
+        )
+
+        only_disputed = client.get(
+            "/exchanges",
+            headers=_auth(tok_1),
+            params={"status_filter": "disputed"},
+        )
+        assert only_disputed.status_code == 200
+        assert all(row["status"] == "disputed" for row in only_disputed.json())
+        assert any(row["exchange_id"] == eid_disp for row in only_disputed.json())
+
+        # Admin moderation read endpoints & audit logs
+        for path in (
+            "/admin/moderation/overview",
+            "/admin/moderation/listings",
+            "/admin/moderation/ai-logs",
+            "/admin/moderation/email-logs",
+            "/admin/moderation/exchanges",
+            "/admin/moderation/logs",
+        ):
+            assert client.get(path, headers=_auth(admin_tok)).status_code == 200
+    finally:
+        _cleanup(
+            exchange_ids=ex_ids,
+            product_ids=prod_ids,
+            shop_ids=shop_ids,
+            user_ids=[uid_1, uid_2],
+        )

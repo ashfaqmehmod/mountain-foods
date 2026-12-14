@@ -83,6 +83,7 @@ def _count_completed_swaps(session: Session, owner_id: int) -> int:
         .select_from(ExchangeRequest)
         .where(
             ExchangeRequest.status == ExchangeStatus.completed,
+            col(ExchangeRequest.deleted_at).is_(None),
             (ExchangeRequest.proposer_id == owner_id)
             | (ExchangeRequest.receiver_id == owner_id),
         )
@@ -133,11 +134,20 @@ def upsert_my_shop(
     session: Session, user: User, payload: ShopUpsert
 ) -> ShopSummaryRead:
     assert user.id is not None
-    city_id = payload.city_id if payload.city_id is not None else user.city_id
-    _validate_city(session, city_id)
-    desired_slug = _slugify(payload.slug or payload.name)
-
     existing = crud_swap.get_shop_by_owner(session, user.id)
+    city_id = (
+        payload.city_id
+        if payload.city_id is not None
+        else (existing.city_id if existing is not None else user.city_id)
+    )
+    _validate_city(session, city_id)
+    if payload.slug is not None:
+        desired_slug = _slugify(payload.slug)
+    elif existing is not None:
+        desired_slug = existing.slug
+    else:
+        desired_slug = _slugify(payload.name)
+
     slug_owner = crud_swap.get_shop_by_slug(session, desired_slug)
     if slug_owner is not None and (
         existing is None or slug_owner.shop_id != existing.shop_id

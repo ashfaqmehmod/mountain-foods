@@ -67,7 +67,10 @@ def get_moderation_overview(session: Session) -> ModerationOverviewRead:
         session.exec(
             select(func.count())
             .select_from(ExchangeRequest)
-            .where(ExchangeRequest.status == ExchangeStatus.completed)
+            .where(
+                ExchangeRequest.status == ExchangeStatus.completed,
+                col(ExchangeRequest.deleted_at).is_(None),
+            )
         ).one()
     )
     ai_count = int(session.exec(select(func.count()).select_from(AIAnalysis)).one())

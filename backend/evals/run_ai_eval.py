@@ -236,8 +236,7 @@ def _render_markdown(report: dict[str, Any]) -> str:
     )
     for row in report["matching_results"]:
         top_col = (
-            f"{row['predicted_top_candidate_id']} -> "
-            f"{row['expected_top_candidate_id']}"
+            f"{row['predicted_top_candidate_id']} -> {row['expected_top_candidate_id']}"
         )
         status_col = "PASS" if row["passed"] else "FAIL"
         lines.append(

@@ -223,7 +223,7 @@
       "predicted_top_candidate_id": 2001,
       "expected_top_candidate_id": 2001,
       "predicted_top_score": 99,
-      "latency_ms": 76,
+      "latency_ms": 37,
       "error": null
     },
     {
@@ -236,7 +236,7 @@
       "predicted_top_candidate_id": 2005,
       "expected_top_candidate_id": 2005,
       "predicted_top_score": 99,
-      "latency_ms": 4,
+      "latency_ms": 2,
       "error": null
     },
     {
@@ -262,7 +262,7 @@
       "predicted_top_candidate_id": 2009,
       "expected_top_candidate_id": 2009,
       "predicted_top_score": 99,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "error": null
     },
     {
@@ -275,7 +275,7 @@
       "predicted_top_candidate_id": 2011,
       "expected_top_candidate_id": 2011,
       "predicted_top_score": 99,
-      "latency_ms": 3,
+      "latency_ms": 1,
       "error": null
     },
     {
@@ -288,7 +288,7 @@
       "predicted_top_candidate_id": 2013,
       "expected_top_candidate_id": 2013,
       "predicted_top_score": 99,
-      "latency_ms": 2,
+      "latency_ms": 1,
       "error": null
     },
     {
@@ -301,7 +301,7 @@
       "predicted_top_candidate_id": 2015,
       "expected_top_candidate_id": 2015,
       "predicted_top_score": 99,
-      "latency_ms": 2,
+      "latency_ms": 1,
       "error": null
     },
     {
@@ -327,7 +327,7 @@
       "predicted_top_candidate_id": 2019,
       "expected_top_candidate_id": 2019,
       "predicted_top_score": 99,
-      "latency_ms": 9,
+      "latency_ms": 1,
       "error": null
     },
     {
@@ -340,7 +340,7 @@
       "predicted_top_candidate_id": 2021,
       "expected_top_candidate_id": 2021,
       "predicted_top_score": 99,
-      "latency_ms": 2,
+      "latency_ms": 1,
       "error": null
     }
   ]
