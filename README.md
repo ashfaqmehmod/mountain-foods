@@ -1,10 +1,14 @@
 # Swap Point — Exchange What You Have. Get What You Need.
 
+
+**Live Demo:** https://mountain-foods.vercel.app
+
+
 An AI-powered peer-to-peer product exchange marketplace built for Pakistan (designed for international expansion) on top of React 19, Vite, Tailwind CSS, FastAPI, SQLModel, Alembic, and PostgreSQL, integrated with **OpenAI** (Vision product analysis & semantic swap matching) and **Resend** (transactional exchange email notifications).
 
 Full approved 13-section FDE Capstone PRD: [docs/PRD.md](docs/PRD.md).
 
-## Capstone Compliance Highlights
+## Key Features & Architecture
 1. **Real Business Problem:** Reduces informal, unsearchable Facebook/WhatsApp barter friction in Pakistan with structured PKR valuations, city filtering, personal shops, and dual confirmations.
 2. **Complete End-to-End Workflow:** Shop setup -> Photo upload -> OpenAI Vision suggestion -> Human review/edit/approve publish -> AI swap recommendations -> Offer / Counteroffer / Private Chat -> Resend email notifications -> Dual terms & completion confirmation -> Post-swap reviews.
 3. **Meaningful AI Component (`services/ai_service.py`):** OpenAI Vision (`gpt-4o-mini` configurable) structured JSON extraction validated by Pydantic + semantic/value-fairness compatibility matcher, each with deterministic fallback when offline or unconfigured.
